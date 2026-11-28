@@ -2,6 +2,7 @@
 using InsuranceClaims.Data;
 using InsuranceClaims.Model;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,10 +13,12 @@ namespace InsuranceClaims.Controller
     public class ClaimsController : ControllerBase
     {
         private readonly InsuranceDbContext _db;
+        private readonly IWebHostEnvironment _environment;
 
-        public ClaimsController(InsuranceDbContext db)
+        public ClaimsController(InsuranceDbContext db, IWebHostEnvironment environment)
         {
             _db = db;
+            _environment = environment;
         }
 
         [HttpGet("{id:int}")]
@@ -171,6 +174,71 @@ namespace InsuranceClaims.Controller
             });
         }
 
+        [HttpPost("{id:int}/evidence")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        [RequestSizeLimit(10 * 1024 * 1024)]
+        public async Task<IActionResult> Upload(int id, IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new { message = "Choose a file." });
+            if (file.Length > 10 * 1024 * 1024)
+                return BadRequest(new { message = "The file must be 10 MB or smaller." });
+
+            var originalName = Path.GetFileName(file.FileName);
+            if (string.IsNullOrWhiteSpace(originalName) || originalName.Length > 260)
+                return BadRequest(new { message = "The file name is too long." });
+
+            var contentType = ContentTypeFor(originalName);
+            if (contentType == null)
+                return BadRequest(new { message = "The file must be a pdf, jpg, or png." });
+
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+
+            var extension = contentType == "application/pdf" ? ".pdf" : contentType == "image/png" ? ".png" : ".jpg";
+            var storedName = Guid.NewGuid().ToString("N") + extension;
+            var folder = Path.Combine(_environment.ContentRootPath, "Evidence");
+            Directory.CreateDirectory(folder);
+            var fullPath = Path.Combine(folder, storedName);
+
+            await using (var stream = System.IO.File.Create(fullPath))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var row = new EvidenceFiles
+            {
+                claimId = claim.claimId,
+                originalName = originalName,
+                storedName = storedName,
+                contentType = contentType,
+                sizeBytes = file.Length,
+                uploadedBy = CurrentUserId(),
+                uploadedAt = DateTime.Now
+            };
+            _db.EvidenceFiles.Add(row);
+            try
+            {
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                System.IO.File.Delete(fullPath);
+                return BadRequest(new { message = "The file could not be saved." });
+            }
+
+            return Ok(new EvidenceSaved
+            {
+                fileId = row.fileId,
+                claimId = row.claimId,
+                originalName = row.originalName,
+                contentType = row.contentType,
+                sizeBytes = row.sizeBytes,
+                uploadedAt = row.uploadedAt
+            });
+        }
+
         private async Task<string?> Validate(ClaimRegister request)
         {
             if (string.IsNullOrWhiteSpace(request.incidentDescription)
@@ -266,6 +334,18 @@ namespace InsuranceClaims.Controller
             if (status == "Pending Documents")
                 return "Waiting for documents.";
             return "Claim is under review.";
+        }
+
+        private static string? ContentTypeFor(string fileName)
+        {
+            return Path.GetExtension(fileName).ToLowerInvariant() switch
+            {
+                ".pdf" => "application/pdf",
+                ".jpg" => "image/jpeg",
+                ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                _ => null
+            };
         }
 
         private async Task AddTrail(Claims claim, string oldStatus, string newStatus, string remarks, string message)

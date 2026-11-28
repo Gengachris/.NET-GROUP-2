@@ -11,6 +11,7 @@ namespace InsuranceClaims.Data
         public DbSet<ClaimHistory> ClaimHistory { get; set; }
         public DbSet<Notices> Notices { get; set; }
         public DbSet<ClaimNotes> ClaimNotes { get; set; }
+        public DbSet<EvidenceFiles> EvidenceFiles { get; set; }
 
         public InsuranceDbContext(DbContextOptions<InsuranceDbContext> options) : base(options)
         {
@@ -56,6 +57,16 @@ namespace InsuranceClaims.Data
                 note.HasKey(row => row.noteId);
                 note.Property(row => row.noteId).ValueGeneratedOnAdd();
                 note.Property(row => row.createdAt).HasColumnType("datetime");
+            });
+
+            modelBuilder.Entity<EvidenceFiles>(file =>
+            {
+                file.HasKey(row => row.fileId);
+                file.Property(row => row.fileId).ValueGeneratedOnAdd();
+                file.Property(row => row.originalName).HasMaxLength(260);
+                file.Property(row => row.storedName).HasMaxLength(260);
+                file.Property(row => row.contentType).HasMaxLength(100);
+                file.Property(row => row.uploadedAt).HasColumnType("datetime");
             });
         }
     }
