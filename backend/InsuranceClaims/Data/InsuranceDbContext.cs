@@ -1,23 +1,54 @@
 ﻿using InsuranceClaims.Model;
 using Microsoft.EntityFrameworkCore;
 
-
 namespace InsuranceClaims.Data
 {
     public class InsuranceDbContext : DbContext
     {
-
         public DbSet<Users> Users { get; set; }
         public DbSet<Roles> Roles { get; set; }
+        public DbSet<Claims> Claims { get; set; }
+        public DbSet<ClaimHistory> ClaimHistory { get; set; }
+        public DbSet<Notices> Notices { get; set; }
+
         public InsuranceDbContext(DbContextOptions<InsuranceDbContext> options) : base(options)
         {
         }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Roles>().HasKey(role => role.roleId);
             modelBuilder.Entity<Users>().HasKey(user => user.userId);
+
+            modelBuilder.Entity<Claims>(claim =>
+            {
+                claim.HasKey(row => row.claimId);
+                claim.Property(row => row.claimId).ValueGeneratedOnAdd();
+                claim.Property(row => row.claimDate).HasColumnType("datetime");
+                claim.Property(row => row.incidentDate).HasColumnType("datetime");
+                claim.Property(row => row.claimAmount).HasColumnType("decimal(18,2)");
+                claim.Property(row => row.approvedAmount).HasColumnType("decimal(18,2)");
+                claim.Property(row => row.excessApplied).HasColumnType("decimal(18,2)");
+                claim.Property(row => row.payableAmount).HasColumnType("decimal(18,2)");
+                claim.Property(row => row.rowVersion).IsRowVersion();
+            });
+
+            modelBuilder.Entity<ClaimHistory>(history =>
+            {
+                history.HasKey(row => row.historyId);
+                history.Property(row => row.historyId).ValueGeneratedOnAdd();
+                history.Property(row => row.oldStatus).HasMaxLength(50);
+                history.Property(row => row.NewStatus).HasMaxLength(50);
+                history.Property(row => row.changeDate).HasColumnType("datetime");
+            });
+
+            modelBuilder.Entity<Notices>(notice =>
+            {
+                notice.HasKey(row => row.noticeId);
+                notice.Property(row => row.noticeId).ValueGeneratedOnAdd();
+                notice.Property(row => row.message).HasMaxLength(500);
+                notice.Property(row => row.createdAt).HasColumnType("datetime");
+            });
         }
-
     }
-
 }
