@@ -22,12 +22,15 @@ namespace InsuranceClaims.Controller
         }
 
         [HttpGet("{id:int}")]
-        [Authorize(Roles = "Administrator,Claims Manager")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
         public async Task<IActionResult> GetOne(int id)
         {
             var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
             if (claim == null)
                 return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
             return Ok(new
             {
                 claim.claimId,
@@ -153,6 +156,9 @@ namespace InsuranceClaims.Controller
             var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
             if (claim == null)
                 return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
 
             var row = new ClaimNotes
             {
@@ -195,6 +201,9 @@ namespace InsuranceClaims.Controller
             var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
             if (claim == null)
                 return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
 
             var extension = contentType == "application/pdf" ? ".pdf" : contentType == "image/png" ? ".png" : ".jpg";
             var storedName = Guid.NewGuid().ToString("N") + extension;
@@ -237,6 +246,77 @@ namespace InsuranceClaims.Controller
                 sizeBytes = row.sizeBytes,
                 uploadedAt = row.uploadedAt
             });
+        }
+
+        [HttpPut("{id:int}/adjuster")]
+        [Authorize(Roles = "Administrator,Claims Manager")]
+        public async Task<IActionResult> Assign(int id, ClaimAssign request)
+        {
+            if (request.rowVersion == null || request.rowVersion.Length != 8)
+                return BadRequest(new { message = "Send the rowVersion from the claim." });
+
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+            if (claim.adjusterId != null)
+                return BadRequest(new { message = "This claim already has an adjuster." });
+            if (claim.status != "Under Review")
+                return BadRequest(new { message = "Assign an adjuster while the claim is under review." });
+
+            var adjusterBranch = await _db.Database.SqlQueryRaw<int>(
+                "SELECT branchId AS Value FROM Adjusters WHERE adjusterId = {0} AND isActive = 1",
+                request.adjusterId).ToListAsync();
+            if (adjusterBranch.Count == 0)
+                return BadRequest(new { message = "That adjuster does not exist or is turned off." });
+            if (adjusterBranch[0] != claim.branchId)
+                return BadRequest(new { message = "That adjuster belongs to another branch." });
+
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+            _db.Entry(claim).Property(row => row.rowVersion).OriginalValue = request.rowVersion;
+            claim.adjusterId = request.adjusterId;
+            claim.status = "Under Investigation";
+
+            await AddTrail(
+                claim,
+                "Under Review",
+                "Under Investigation",
+                "Adjuster assigned.",
+                claim.claimNumber + " moved from Under Review to Under Investigation.");
+
+            try
+            {
+                await _db.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict(new { message = "Someone else saved this claim. Reload it and try again." });
+            }
+
+            await _db.Entry(claim).ReloadAsync();
+            return Ok(new ClaimAssigned
+            {
+                claimId = claim.claimId,
+                claimNumber = claim.claimNumber,
+                adjusterId = claim.adjusterId ?? request.adjusterId,
+                status = claim.status,
+                rowVersion = claim.rowVersion
+            });
+        }
+
+        private async Task<IActionResult?> AdjusterMayTouch(Claims claim)
+        {
+            if (User.IsInRole("Administrator") || User.IsInRole("Claims Manager"))
+                return null;
+            if (claim.adjusterId is int adjusterId)
+            {
+                var users = await _db.Database.SqlQueryRaw<int>(
+                    "SELECT userId AS Value FROM Adjusters WHERE adjusterId = {0} AND isActive = 1",
+                    adjusterId).ToListAsync();
+                if (users.Count == 1 && users[0] == CurrentUserId())
+                    return null;
+            }
+            return NotFound(new { message = "That claim is not assigned to you." });
         }
 
         private async Task<string?> Validate(ClaimRegister request)
