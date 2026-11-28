@@ -140,6 +140,37 @@ namespace InsuranceClaims.Controller
             });
         }
 
+        [HttpPost("{id:int}/notes")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        public async Task<IActionResult> AddNote(int id, ClaimNote request)
+        {
+            if (string.IsNullOrWhiteSpace(request.note))
+                return BadRequest(new { message = "The note is required." });
+
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+
+            var row = new ClaimNotes
+            {
+                claimId = claim.claimId,
+                userId = CurrentUserId(),
+                note = request.note.Trim(),
+                createdAt = DateTime.Now
+            };
+            _db.ClaimNotes.Add(row);
+            await _db.SaveChangesAsync();
+
+            return Ok(new ClaimNoteSaved
+            {
+                noteId = row.noteId,
+                claimId = row.claimId,
+                userId = row.userId,
+                note = row.note,
+                createdAt = row.createdAt
+            });
+        }
+
         private async Task<string?> Validate(ClaimRegister request)
         {
             if (string.IsNullOrWhiteSpace(request.incidentDescription)

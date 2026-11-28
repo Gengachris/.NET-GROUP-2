@@ -10,6 +10,7 @@ namespace InsuranceClaims.Data
         public DbSet<Claims> Claims { get; set; }
         public DbSet<ClaimHistory> ClaimHistory { get; set; }
         public DbSet<Notices> Notices { get; set; }
+        public DbSet<ClaimNotes> ClaimNotes { get; set; }
 
         public InsuranceDbContext(DbContextOptions<InsuranceDbContext> options) : base(options)
         {
@@ -48,6 +49,13 @@ namespace InsuranceClaims.Data
                 notice.Property(row => row.noticeId).ValueGeneratedOnAdd();
                 notice.Property(row => row.message).HasMaxLength(500);
                 notice.Property(row => row.createdAt).HasColumnType("datetime");
+            });
+
+            modelBuilder.Entity<ClaimNotes>(note =>
+            {
+                note.HasKey(row => row.noteId);
+                note.Property(row => row.noteId).ValueGeneratedOnAdd();
+                note.Property(row => row.createdAt).HasColumnType("datetime");
             });
         }
     }
