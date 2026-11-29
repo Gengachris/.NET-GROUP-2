@@ -41,6 +41,49 @@ namespace InsuranceClaims.Controller
             });
         }
 
+        [HttpGet("{id:int}/cover")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        public async Task<IActionResult> Cover(int id)
+        {
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
+
+            var ready = await _db.Database.SqlQueryRaw<int>(
+                "SELECT policyHolderId AS Value FROM PolicyHolders " +
+                "WHERE policyHolderId = {0} AND coverAmount IS NOT NULL " +
+                "AND policyStartDate IS NOT NULL AND policyEndDate IS NOT NULL",
+                claim.policyHolderId).CountAsync();
+            if (ready == 0)
+                return BadRequest(new { message = "This policy has no cover amount or dates." });
+
+            var coverRows = await _db.Database.SqlQueryRaw<decimal>(
+                "SELECT coverAmount AS Value FROM PolicyHolders WHERE policyHolderId = {0}",
+                claim.policyHolderId).ToListAsync();
+            var coverAmount = decimal.Round(coverRows[0], 2, MidpointRounding.AwayFromZero);
+
+            var usedRows = await _db.Database.SqlQueryRaw<decimal>(
+                "SELECT ISNULL(SUM(payableAmount), 0) AS Value FROM Claims " +
+                "WHERE policyHolderId = {0} AND claimId <> {1} " +
+                "AND status IN (N'Approved', N'Partially Paid', N'Paid') " +
+                "AND incidentDate >= (SELECT policyStartDate FROM PolicyHolders WHERE policyHolderId = {0}) " +
+                "AND incidentDate < DATEADD(day, 1, (SELECT policyEndDate FROM PolicyHolders WHERE policyHolderId = {0}))",
+                claim.policyHolderId,
+                claim.claimId).ToListAsync();
+            var coverUsed = decimal.Round(usedRows[0], 2, MidpointRounding.AwayFromZero);
+
+            return Ok(new CoverLeft
+            {
+                policyHolderId = claim.policyHolderId,
+                coverAmount = coverAmount,
+                coverUsed = coverUsed,
+                coverLeft = decimal.Round(coverAmount - coverUsed, 2, MidpointRounding.AwayFromZero)
+            });
+        }
+
         [HttpPost]
         [Authorize(Roles = "Administrator,Claims Manager")]
         public async Task<IActionResult> Register(ClaimRegister request)
