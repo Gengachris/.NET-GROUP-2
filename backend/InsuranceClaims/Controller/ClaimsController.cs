@@ -41,6 +41,23 @@ namespace InsuranceClaims.Controller
             });
         }
 
+        [HttpGet("{id:int}/cover")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        public async Task<IActionResult> Cover(int id)
+        {
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
+
+            var cover = await LoadCover(claim);
+            if (cover == null)
+                return BadRequest(new { message = "This policy has no cover amount or dates." });
+            return Ok(cover);
+        }
+
         [HttpPost]
         [Authorize(Roles = "Administrator,Claims Manager")]
         public async Task<IActionResult> Register(ClaimRegister request)
@@ -302,6 +319,154 @@ namespace InsuranceClaims.Controller
                 status = claim.status,
                 rowVersion = claim.rowVersion
             });
+        }
+
+        [HttpPut("{id:int}/approve")]
+        [Authorize(Roles = "Administrator,Claims Manager")]
+        public async Task<IActionResult> Approve(int id, ClaimApproval request)
+        {
+            if (request.rowVersion == null || request.rowVersion.Length != 8)
+                return BadRequest(new { message = "Send the rowVersion from the claim." });
+
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+            if (claim.status != "Pending Approval")
+                return BadRequest(new { message = "This claim is not waiting for approval." });
+            if (claim.registeredBy == CurrentUserId())
+                return BadRequest(new { message = "The employee who opened this claim cannot approve it." });
+
+            var approver = await _db.Users.FirstOrDefaultAsync(user => user.userId == CurrentUserId());
+            if (approver?.approvalLimit is null)
+                return BadRequest(new { message = "This account has no approval limit." });
+
+            var excessRows = await _db.Database.SqlQueryRaw<decimal>(
+                "SELECT excessAmount AS Value FROM PolicyHolders WHERE policyHolderId = {0} AND excessAmount IS NOT NULL",
+                claim.policyHolderId).ToListAsync();
+            if (excessRows.Count == 0)
+                return BadRequest(new { message = "This policy has no excess." });
+
+            var approved = decimal.Round(request.approvedAmount, 2, MidpointRounding.AwayFromZero);
+            var excess = decimal.Round(excessRows[0], 2, MidpointRounding.AwayFromZero);
+            if (approved <= excess)
+                return await RejectForExcess(claim, request.rowVersion, approved, excess);
+            if (approved > claim.claimAmount)
+                return BadRequest(new { message = "The approved amount cannot be above the claim amount." });
+
+            var payable = decimal.Round(approved - excess, 2, MidpointRounding.AwayFromZero);
+            var cover = await LoadCover(claim);
+            if (cover == null)
+                return BadRequest(new { message = "This policy has no cover amount or dates." });
+            if (payable > cover.coverLeft)
+                return BadRequest(new { message = "The payable amount is above the cover still left." });
+            if (payable > decimal.Round(approver.approvalLimit.Value, 2, MidpointRounding.AwayFromZero))
+                return BadRequest(new { message = "The payable amount is above your approval limit." });
+
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+            _db.Entry(claim).Property(row => row.rowVersion).OriginalValue = request.rowVersion;
+            claim.approvedAmount = approved;
+            claim.excessApplied = excess;
+            claim.payableAmount = payable;
+            claim.rejectionReason = null;
+            claim.status = "Approved";
+            await AddTrail(
+                claim,
+                "Pending Approval",
+                "Approved",
+                "Claim approved.",
+                claim.claimNumber + " moved from Pending Approval to Approved.");
+
+            try
+            {
+                await _db.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict(new { message = "Someone else saved this claim. Reload it and try again." });
+            }
+
+            await _db.Entry(claim).ReloadAsync();
+            return Ok(ToApproved(claim));
+        }
+
+        private async Task<IActionResult> RejectForExcess(Claims claim, byte[] rowVersion, decimal approved, decimal excess)
+        {
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+            _db.Entry(claim).Property(row => row.rowVersion).OriginalValue = rowVersion;
+            claim.approvedAmount = approved;
+            claim.excessApplied = excess;
+            claim.payableAmount = null;
+            claim.rejectionReason = "The loss is not above the excess.";
+            claim.status = "Rejected";
+            await AddTrail(
+                claim,
+                "Pending Approval",
+                "Rejected",
+                claim.rejectionReason,
+                claim.claimNumber + " moved from Pending Approval to Rejected.");
+
+            try
+            {
+                await _db.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict(new { message = "Someone else saved this claim. Reload it and try again." });
+            }
+
+            await _db.Entry(claim).ReloadAsync();
+            return Ok(ToApproved(claim));
+        }
+
+        private static ClaimApproved ToApproved(Claims claim)
+        {
+            return new ClaimApproved
+            {
+                claimId = claim.claimId,
+                claimNumber = claim.claimNumber,
+                status = claim.status,
+                approvedAmount = claim.approvedAmount,
+                excessApplied = claim.excessApplied,
+                payableAmount = claim.payableAmount,
+                rejectionReason = claim.rejectionReason,
+                rowVersion = claim.rowVersion
+            };
+        }
+
+        private async Task<CoverLeft?> LoadCover(Claims claim)
+        {
+            var ready = await _db.Database.SqlQueryRaw<int>(
+                "SELECT policyHolderId AS Value FROM PolicyHolders " +
+                "WHERE policyHolderId = {0} AND coverAmount IS NOT NULL " +
+                "AND policyStartDate IS NOT NULL AND policyEndDate IS NOT NULL",
+                claim.policyHolderId).CountAsync();
+            if (ready == 0)
+                return null;
+
+            var coverRows = await _db.Database.SqlQueryRaw<decimal>(
+                "SELECT coverAmount AS Value FROM PolicyHolders WHERE policyHolderId = {0}",
+                claim.policyHolderId).ToListAsync();
+            var coverAmount = decimal.Round(coverRows[0], 2, MidpointRounding.AwayFromZero);
+
+            var usedRows = await _db.Database.SqlQueryRaw<decimal>(
+                "SELECT ISNULL(SUM(payableAmount), 0) AS Value FROM Claims " +
+                "WHERE policyHolderId = {0} AND claimId <> {1} " +
+                "AND status IN (N'Approved', N'Partially Paid', N'Paid') " +
+                "AND incidentDate >= (SELECT policyStartDate FROM PolicyHolders WHERE policyHolderId = {0}) " +
+                "AND incidentDate < DATEADD(day, 1, (SELECT policyEndDate FROM PolicyHolders WHERE policyHolderId = {0}))",
+                claim.policyHolderId,
+                claim.claimId).ToListAsync();
+            var coverUsed = decimal.Round(usedRows[0], 2, MidpointRounding.AwayFromZero);
+
+            return new CoverLeft
+            {
+                policyHolderId = claim.policyHolderId,
+                coverAmount = coverAmount,
+                coverUsed = coverUsed,
+                coverLeft = decimal.Round(coverAmount - coverUsed, 2, MidpointRounding.AwayFromZero)
+            };
         }
 
         private async Task<IActionResult?> AdjusterMayTouch(Claims claim)
