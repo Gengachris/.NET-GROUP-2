@@ -13,7 +13,10 @@ namespace InsuranceClaims.Data
         public DbSet<ClaimNotes> ClaimNotes { get; set; }
         public DbSet<EvidenceFiles> EvidenceFiles { get; set; }
         public DbSet<Investigations> Investigations { get; set; }
-
+        public DbSet<PolicyHolders> PolicyHolders { get; set; }
+        public DbSet<Branches> Branches { get; set; }
+        public DbSet<Adjusters> Adjusters { get; set; }
+        public DbSet<Payments> Payments { get; set; }
         public InsuranceDbContext(DbContextOptions<InsuranceDbContext> options) : base(options)
         {
         }
@@ -78,6 +81,38 @@ namespace InsuranceClaims.Data
                 investigation.Property(row => row.recommendedAmount).HasColumnType("decimal(18,2)");
                 investigation.Property(row => row.reserveAmount).HasColumnType("decimal(18,2)");
                 investigation.Property(row => row.investigationStatus).HasMaxLength(50);
+            });
+            modelBuilder.Entity<PolicyHolders>(holder =>
+            {
+                holder.HasKey(row => row.policyHolderId);
+                holder.Property(row => row.policyHolderId).ValueGeneratedOnAdd();
+                holder.Property(row => row.createdAt).HasColumnType("datetime");
+                holder.Property(row => row.policyStartDate).HasColumnType("date");
+                holder.Property(row => row.policyEndDate).HasColumnType("date");
+                holder.Property(row => row.coverAmount).HasColumnType("decimal(18,2)");
+                holder.Property(row => row.excessAmount).HasColumnType("decimal(18,2)");
+                holder.Property(row => row.rowVersion).IsRowVersion();
+            });
+            modelBuilder.Entity<Branches>(branch =>
+            {
+                branch.HasKey(row => row.branchId);
+                branch.Property(row => row.branchId).ValueGeneratedOnAdd();
+            });
+
+            modelBuilder.Entity<Adjusters>(adjuster =>
+            {
+                adjuster.HasKey(row => row.adjusterId);
+                adjuster.Property(row => row.adjusterId).ValueGeneratedOnAdd();
+            });
+
+            modelBuilder.Entity<Payments>(payment =>
+            {
+                payment.HasKey(row => row.paymentId);
+                payment.Property(row => row.paymentId).ValueGeneratedOnAdd();
+                payment.Property(row => row.paymentDate).HasColumnType("datetime");
+                payment.Property(row => row.paymentAmount).HasColumnType("decimal(18,2)");
+                payment.Property(row => row.paymentStatus).HasMaxLength(50);
+                payment.Property(row => row.confirmedAt).HasColumnType("datetime");
             });
         }
     }
