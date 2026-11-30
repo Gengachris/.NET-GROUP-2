@@ -14,7 +14,8 @@ namespace InsuranceClaims.Data
         public DbSet<EvidenceFiles> EvidenceFiles { get; set; }
         public DbSet<Investigations> Investigations { get; set; }
         public DbSet<PolicyHolders> PolicyHolders { get; set; }
-
+        public DbSet<Branches> Branches { get; set; }
+        public DbSet<Adjusters> Adjusters { get; set; }
         public InsuranceDbContext(DbContextOptions<InsuranceDbContext> options) : base(options)
         {
         }
@@ -90,6 +91,17 @@ namespace InsuranceClaims.Data
                 holder.Property(row => row.coverAmount).HasColumnType("decimal(18,2)");
                 holder.Property(row => row.excessAmount).HasColumnType("decimal(18,2)");
                 holder.Property(row => row.rowVersion).IsRowVersion();
+            });
+            modelBuilder.Entity<Branches>(branch =>
+            {
+                branch.HasKey(row => row.branchId);
+                branch.Property(row => row.branchId).ValueGeneratedOnAdd();
+            });
+
+            modelBuilder.Entity<Adjusters>(adjuster =>
+            {
+                adjuster.HasKey(row => row.adjusterId);
+                adjuster.Property(row => row.adjusterId).ValueGeneratedOnAdd();
             });
         }
     }
