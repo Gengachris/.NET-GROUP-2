@@ -16,6 +16,7 @@ namespace InsuranceClaims.Data
         public DbSet<PolicyHolders> PolicyHolders { get; set; }
         public DbSet<Branches> Branches { get; set; }
         public DbSet<Adjusters> Adjusters { get; set; }
+        public DbSet<Payments> Payments { get; set; }
         public InsuranceDbContext(DbContextOptions<InsuranceDbContext> options) : base(options)
         {
         }
@@ -102,6 +103,16 @@ namespace InsuranceClaims.Data
             {
                 adjuster.HasKey(row => row.adjusterId);
                 adjuster.Property(row => row.adjusterId).ValueGeneratedOnAdd();
+            });
+
+            modelBuilder.Entity<Payments>(payment =>
+            {
+                payment.HasKey(row => row.paymentId);
+                payment.Property(row => row.paymentId).ValueGeneratedOnAdd();
+                payment.Property(row => row.paymentDate).HasColumnType("datetime");
+                payment.Property(row => row.paymentAmount).HasColumnType("decimal(18,2)");
+                payment.Property(row => row.paymentStatus).HasMaxLength(50);
+                payment.Property(row => row.confirmedAt).HasColumnType("datetime");
             });
         }
     }
