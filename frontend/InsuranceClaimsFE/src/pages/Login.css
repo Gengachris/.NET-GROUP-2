@@ -1,0 +1,284 @@
+
+/* Main page background */
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #F1F5F9;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Login card */
+.login-card {
+  width: 380px;
+  max-width: 100%;
+  background-color: #FFFFFF;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(20, 45, 78, 0.12);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Temporary company logo */
+.brand-logo {
+  width: 65px;
+  height: 65px;
+  background-color: #142D4E;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 12px;
+  border: 3px solid #168C83;
+}
+
+.brand-logo span {
+  color: #FFFFFF;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* Company identity */
+.brand-name {
+  color: #168C83;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin-bottom: 20px;
+}
+/* Application name */
+.login-card h1 {
+  color: #142D4E;
+  font-size: 27px;
+  margin-bottom: 5px;
+}
+
+/* Subtitle */
+.login-subtitle {
+  color: #168C83;
+  font-size: 16px;
+  margin-top: 0;
+}
+
+/* Login heading */
+.login-card h2 {
+  color: #142D4E;
+  margin-top: 30px;
+  margin-bottom: 25px;
+}
+
+/* Input groups */
+.form-group {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+/* Labels */
+.form-group label {
+  display: block;
+  color: #142D4E;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+/* Input fields */
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #D5DDE7;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* Input focus */
+.form-group input:focus {
+  outline: none;
+  border-color: #168C83;
+}
+
+/* Password input and visibility button */
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  padding-right: 65px;
+}
+
+/* Show/Hide button */
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #168C83;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.password-toggle:hover {
+  color: #142D4E;
+}
+
+/* Sign in button */
+.login-card .login-button {
+  width: 100%;
+  padding: 13px;
+  background-color: #142D4E;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Sign in button hover */
+.login-card .login-button:hover {
+  background-color: #168C83;
+}
+
+/* Footer */
+.login-footer {
+  color: #777777;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+/* Remember me option */
+.remember-me {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+
+.remember-me label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.remember-me input {
+  accent-color: #168C83;
+  cursor: pointer;
+}
+
+
+
+.error-message {
+  color: #DC2626;
+  font-size: 13px;
+  text-align: left;
+  margin-bottom: 15px;
+}
+
+
+.login-card .login-button:disabled {
+  background-color: #64748B;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+
+
+/* Tablet and mobile screen adjustments */
+@media (max-width: 600px) {
+
+  .login-container {
+    padding: 15px;
+  }
+
+  .login-card {
+    width: 100%;
+    padding: 30px 22px;
+  }
+
+  .login-card h1 {
+    font-size: 24px;
+  }
+
+  .login-card h2 {
+    font-size: 19px;
+  }
+
+}
+
+
+/*logo on  the side css
+
+/* Horizontal company branding 
+.brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+/* Company logo 
+.brand-logo {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  background-color: #142D4E;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 2px solid #168C83;
+}
+
+.brand-logo span {
+  color: #FFFFFF;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+Company name 
+.brand-text {
+  text-align: left;
+}
+
+.brand-text h3 {
+  color: #142D4E;
+  font-size: 15px;
+  margin: 0 0 5px;
+}
+
+.brand-text p {
+  color: #168C83;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin: 0;
+
+
+
+  //
+<div className="brand-header">
+
+  <div className="brand-logo">
+    <span>IC</span>
+  </div>
+
+  <div className="brand-text">
+    <h3>INSURANCE CLAIMS</h3>
+    <p>TRACKING SYSTEM</p>
+  </div>
+
+</div>//
+
+} */
