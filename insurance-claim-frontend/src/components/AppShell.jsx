@@ -9,8 +9,29 @@ const navigation = [
   { label: 'Approvals', to: '/approvals' },
 ]
 
+function NavigationLinks({ className, id, onNavigate }) {
+  return (
+    <nav className={className} aria-label="Main navigation" id={id}>
+      {navigation.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.to === '/'}
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            `rounded-lg px-3 py-3 text-sm ${isActive ? 'bg-[#243860] text-white' : 'text-slate-300 hover:bg-[#243860] hover:text-white'}`
+          }
+        >
+          {item.label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
 export default function AppShell() {
   const [unread, setUnread] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
@@ -34,20 +55,7 @@ export default function AppShell() {
           <span className="flex size-9 items-center justify-center rounded-lg bg-blue-500">IC</span>
           ClaimTrack
         </div>
-        <nav className="grid gap-1" aria-label="Main navigation">
-          {navigation.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-3 text-sm ${isActive ? 'bg-[#243860] text-white' : 'text-slate-300 hover:bg-[#243860] hover:text-white'}`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+        <NavigationLinks className="grid gap-1" />
         <button
           className="mt-auto rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200"
           onClick={() => {
@@ -62,8 +70,14 @@ export default function AppShell() {
 
       <main className="min-w-0 flex-1">
         <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 lg:px-8">
-          <button className="rounded-md border border-slate-200 px-3 py-2 md:hidden" type="button">
-            Menu
+          <button
+            className="rounded-md border border-slate-200 px-3 py-2 md:hidden"
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? 'Close menu' : 'Menu'}
           </button>
           <p className="text-sm font-semibold">Insurance office</p>
           <NavLink
@@ -79,6 +93,13 @@ export default function AppShell() {
             )}
           </NavLink>
         </header>
+        {menuOpen && (
+          <NavigationLinks
+            className="grid gap-1 border-b border-slate-200 bg-[#122143] p-4 md:hidden"
+            id="mobile-navigation"
+            onNavigate={() => setMenuOpen(false)}
+          />
+        )}
         <div className="mx-auto max-w-[1440px] p-5 lg:p-8">
           <Outlet />
         </div>
