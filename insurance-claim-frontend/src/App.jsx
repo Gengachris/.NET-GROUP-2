@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import InvestigationPage from './pages/InvestigationPage.jsx'
 
 const claims = [
   {
@@ -106,6 +107,10 @@ function App() {
         </header>
 
         <section className="mx-auto max-w-[1440px] p-6 lg:p-11">
+          {activePage === 'Investigations' ? (
+            <InvestigationPage />
+          ) : (
+            <>
           <div className="mb-7 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
             <div>
               <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Tuesday, 24 February 2026</p>
@@ -139,6 +144,8 @@ function App() {
               {!filteredClaims.length && <p className="p-9 text-center text-sm text-slate-500">No claims match the current filters.</p>}
             </div>
           </section>
+            </>
+          )}
         </section>
       </main>
     </div>
