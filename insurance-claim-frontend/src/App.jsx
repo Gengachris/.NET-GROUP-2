@@ -1,5 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell.jsx'
+import ClaimDetailPage from './pages/ClaimDetailPage.jsx'
+import ClaimsPage from './pages/ClaimsPage.jsx'
+import InvestigationPage from './pages/InvestigationPage.jsx'
 
 function PlaceholderPage({ title }) {
   return (
@@ -17,8 +20,9 @@ export default function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<PlaceholderPage title="Dashboard" />} />
-        <Route path="claims" element={<PlaceholderPage title="Claims" />} />
-        <Route path="investigations" element={<PlaceholderPage title="Investigations" />} />
+        <Route path="claims" element={<ClaimsPage />} />
+        <Route path="claims/:claimId" element={<ClaimDetailPage />} />
+        <Route path="investigations" element={<InvestigationPage />} />
         <Route path="approvals" element={<PlaceholderPage title="Approvals" />} />
         <Route path="notices" element={<PlaceholderPage title="Notices" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
