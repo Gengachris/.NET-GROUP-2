@@ -31,7 +31,7 @@ export default function ClaimsPage() {
             inputMode="numeric"
             value={claimId}
             onChange={(event) => setClaimId(event.target.value)}
-            placeholder="Example: 142"
+            placeholder="Example: 3"
           />
           <button className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white" type="submit">
             Open
