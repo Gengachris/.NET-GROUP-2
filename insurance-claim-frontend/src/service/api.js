@@ -1,10 +1,20 @@
-const API_URL = 'https://localhost:7113/api'
+const API_URL = import.meta.env.VITE_API_URL || '/api'
+
+export class ApiError extends Error {
+  constructor(message, status, data = null) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.data = data
+  }
+}
 
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('insuranceClaimsToken')
   const headers = new Headers(options.headers)
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
 
-  if (!headers.has('Content-Type') && options.body !== undefined) {
+  if (!headers.has('Content-Type') && options.body !== undefined && !isFormData) {
     headers.set('Content-Type', 'application/json')
   }
 
@@ -19,15 +29,16 @@ async function request(endpoint, options = {}) {
 
   if (!response.ok) {
     let message = 'The request could not be completed.'
+    let data = null
 
     try {
-      const error = await response.json()
-      message = error.message || message
+      data = await response.json()
+      message = data.message || message
     } catch {
       message = response.statusText || message
     }
 
-    throw new Error(message)
+    throw new ApiError(message, response.status, data)
   }
 
   if (response.status === 204) {

@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import ClaimsPage from './pages/ClaimsPage.jsx'
+import ClaimDetailPage from './pages/ClaimDetailPage.jsx'
 
 const claims = [
   {
@@ -49,10 +52,11 @@ function formatAmount(amount) {
   }).format(amount)
 }
 
-function App() {
+function DashboardHome() {
   const [activePage, setActivePage] = useState('Claims')
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('All statuses')
+  const navigate = useNavigate()
 
   const filteredClaims = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -78,7 +82,13 @@ function App() {
             <button
               className={`rounded-lg p-3 text-left ${activePage === item ? 'bg-[#243860] text-white' : 'text-slate-300 hover:bg-[#243860] hover:text-white'}`}
               key={item}
-              onClick={() => setActivePage(item)}
+              onClick={() => {
+                if (item === 'Claims') {
+                  navigate('/claims')
+                  return
+                }
+                setActivePage(item)
+              }}
               type="button"
             >
               <span className="mr-3 inline-block w-5 text-center text-lg" aria-hidden="true">{item === 'Dashboard' ? '⌂' : '•'}</span>
@@ -145,4 +155,13 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<DashboardHome />} />
+      <Route path="/claims" element={<ClaimsPage />} />
+      <Route path="/claims/:claimId" element={<ClaimDetailPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
