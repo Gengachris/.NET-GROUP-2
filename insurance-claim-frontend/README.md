@@ -1,16 +1,81 @@
-# React + Vite
+# Insurance Claims Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web-based insurance claims management application built with ASP.NET Core Web API, React, Vite, and SQL Server.
 
-Currently, two official plugins are available:
+## Prerequisites
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- .NET SDK
+- Node.js and npm
+- SQL Server LocalDB
+- Visual Studio Code or another code editor
 
-## React Compiler
+## Running the Backend
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Open a terminal at the repository root.
+2. Start SQL Server LocalDB:
 
-## Expanding the ESLint configuration
+   ```powershell
+   sqllocaldb start MSSQLLocalDB
+   ```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+3. Navigate to the backend project:
+
+   ```powershell
+   cd backend/InsuranceClaims
+   ```
+
+4. Start the API:
+
+   ```powershell
+   dotnet run --launch-profile https
+   ```
+
+The backend runs at `https://localhost:7113`.
+
+Ensure the database connection string is configured in .NET User Secrets.
+
+## Running the Frontend
+
+Open a second terminal at the repository root.
+
+1. Navigate to the frontend:
+
+   ```powershell
+   cd insurance-claim-frontend
+   ```
+
+2. Install dependencies (first run only):
+
+   ```powershell
+   npm install
+   ```
+
+3. Start the frontend:
+
+   ```powershell
+   npm run dev
+   ```
+
+4. Open the local URL displayed in the terminal, usually `http://localhost:5173`.
+
+## API Configuration
+
+The frontend uses `import.meta.env.VITE_API_URL || '/api'`.
+
+Vite proxies API requests to `https://localhost:7113`.
+
+## Main Features
+
+- User login and authentication
+- Claims dashboard
+- Employee management
+- Policyholder management
+- Branch management
+- Adjuster management
+- Public claim status lookup
+
+## Notes
+
+- Start the backend before testing features that require API access.
+- Do not commit local database credentials or private configuration files.
+- Public claim lookup uses the backend API and database.

@@ -1,18 +1,8 @@
 
 import { useState } from 'react'
+import { lookupPublicClaim } from '../service/api'
 import './PublicStatus.css'
 
-// These are demonstration details from the project guide.
-// Replace this sample with the real API response when the endpoint is ready.
-const demoClaim = {
-  policyNumber: 'POL-1001',
-  claimNumber: 'CLM-2026-0142',
-  lastFourDigits: '4417',
-  status: 'Under Review',
-}
-
-// Convert some internal status names into the public wording required
-// by the project guide. Other statuses keep their original wording.
 const publicStatusNames = {
   Submitted: 'Reported',
   'Pending Documents': 'Waiting for documents',
@@ -20,104 +10,86 @@ const publicStatusNames = {
 }
 
 function PublicStatus() {
-  // Store what the visitor types into the three input fields.
   const [formData, setFormData] = useState({
     policyNumber: '',
     claimNumber: '',
-    lastFourDigits: '',
+    phoneLast4: '',
   })
 
-  // Store the status result or an error message.
   const [result, setResult] = useState('')
   const [error, setError] = useState('')
-  const [searched, setSearched] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  // Update the correct field whenever the visitor types.
   function handleChange(event) {
     const { name, value } = event.target
 
-    // Phone verification must contain numbers only and no more than 4 digits.
     const cleanedValue =
-      name === 'lastFourDigits'
+      name === 'phoneLast4'
         ? value.replace(/\D/g, '').slice(0, 4)
         : value
 
-    setFormData((previousData) => ({
-      ...previousData,
+    setFormData((previous) => ({
+      ...previous,
       [name]: cleanedValue,
     }))
 
-    // Clear old messages when the visitor changes the information.
     setError('')
     setResult('')
-    setSearched(false)
   }
 
-  // Check the entered information against the demonstration record.
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
-    const policyNumber = formData.policyNumber.trim().toUpperCase()
-    const claimNumber = formData.claimNumber.trim().toUpperCase()
-    const lastFourDigits = formData.lastFourDigits.trim()
+    const details = {
+      policyNumber: formData.policyNumber.trim().toUpperCase(),
+      claimNumber: formData.claimNumber.trim().toUpperCase(),
+      phoneLast4: formData.phoneLast4.trim(),
+    }
 
-    // All three fields are required.
-    if (!policyNumber || !claimNumber || !lastFourDigits) {
+    if (!details.policyNumber || !details.claimNumber || !details.phoneLast4) {
       setError('Please complete all three fields.')
-      setResult('')
-      setSearched(false)
       return
     }
 
-    // The final phone field must contain exactly four digits.
-    if (!/^\d{4}$/.test(lastFourDigits)) {
+    if (!/^\d{4}$/.test(details.phoneLast4)) {
       setError('Please enter exactly four phone digits.')
-      setResult('')
-      setSearched(false)
       return
     }
 
-    setSearched(true)
-
-    // Match all three values. Do not reveal any other customer information.
-    const isMatch =
-      policyNumber === demoClaim.policyNumber &&
-      claimNumber === demoClaim.claimNumber &&
-      lastFourDigits === demoClaim.lastFourDigits
-
-    if (!isMatch) {
-      setError('No matching claim was found. Please check your information.')
-      setResult('')
-      return
-    }
-
-    // Display the approved public wording for the claim status.
-    const displayedStatus =
-      publicStatusNames[demoClaim.status] || demoClaim.status
-
-    setResult(displayedStatus)
+    setLoading(true)
     setError('')
+    setResult('')
+
+    try {
+      const data = await lookupPublicClaim(details)
+
+      const status = data.status ?? data.claimStatus
+
+      if (!status) {
+        throw new Error('The claim status was not returned by the server.')
+      }
+
+      setResult(publicStatusNames[status] || status)
+    } catch (err) {
+      setError(err.message || 'Unable to check claim status. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
-  // Clear the form and remove any previous search result.
   function handleReset() {
     setFormData({
       policyNumber: '',
       claimNumber: '',
-      lastFourDigits: '',
+      phoneLast4: '',
     })
-
     setResult('')
     setError('')
-    setSearched(false)
   }
 
   return (
     <main className="public-status-page">
-      {/* Main content container */}
       <section className="public-status-card">
-
-        {/* Page heading and short explanation */}
         <div className="public-status-header">
           <div className="public-status-icon">✓</div>
           <h1>Check Claim Status</h1>
@@ -127,10 +99,7 @@ function PublicStatus() {
           </p>
         </div>
 
-        {/* Search form */}
         <form className="public-status-form" onSubmit={handleSubmit}>
-
-          {/* Policy number field */}
           <div className="public-status-field">
             <label htmlFor="policyNumber">Policy Number</label>
             <input
@@ -141,10 +110,10 @@ function PublicStatus() {
               value={formData.policyNumber}
               onChange={handleChange}
               autoComplete="off"
+              required
             />
           </div>
 
-          {/* Claim number field */}
           <div className="public-status-field">
             <label htmlFor="claimNumber">Claim Number</label>
             <input
@@ -155,22 +124,23 @@ function PublicStatus() {
               value={formData.claimNumber}
               onChange={handleChange}
               autoComplete="off"
+              required
             />
           </div>
 
-          {/* Last four phone digits field */}
           <div className="public-status-field">
-            <label htmlFor="lastFourDigits">Last 4 Phone Digits</label>
+            <label htmlFor="phoneLast4">Last 4 Phone Digits</label>
             <input
-              id="lastFourDigits"
-              name="lastFourDigits"
+              id="phoneLast4"
+              name="phoneLast4"
               type="text"
               inputMode="numeric"
               placeholder="Enter 4 digits"
-              value={formData.lastFourDigits}
+              value={formData.phoneLast4}
               onChange={handleChange}
               maxLength={4}
               autoComplete="off"
+              required
             />
             <small>
               Enter the last four digits of the phone number registered
@@ -178,30 +148,32 @@ function PublicStatus() {
             </small>
           </div>
 
-          {/* Display validation or search errors */}
           {error && (
             <div className="public-status-error" role="alert">
               {error}
             </div>
           )}
 
-          {/* Form action buttons */}
           <div className="public-status-actions">
-            <button type="submit" className="public-status-search-button">
-              Check Status
+            <button
+              type="submit"
+              className="public-status-search-button"
+              disabled={loading}
+            >
+              {loading ? 'Checking...' : 'Check Status'}
             </button>
 
             <button
               type="button"
               className="public-status-reset-button"
               onClick={handleReset}
+              disabled={loading}
             >
               Clear
             </button>
           </div>
         </form>
 
-        {/* Show only the claim status when a matching record is found */}
         {result && (
           <div className="public-status-result" role="status">
             <span className="public-status-result-label">
@@ -214,7 +186,6 @@ function PublicStatus() {
           </div>
         )}
 
-        {/* A small privacy message at the bottom of the page */}
         <div className="public-status-privacy">
           <span>🔒</span>
           <p>

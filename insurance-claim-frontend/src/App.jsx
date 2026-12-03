@@ -1,4 +1,11 @@
 import { useMemo, useState } from 'react'
+import Login from './pages/Login'
+import Employees from './pages/Employees'
+import Policyholders from './pages/Policyholders'
+import Branches from './pages/Branches'
+import Adjusters from './pages/Adjusters'
+import PublicStatus from './pages/PublicStatus'
+import { logout } from './service/api'
 
 const claims = [
   {
@@ -51,6 +58,29 @@ function formatAmount(amount) {
 
 function App() {
   const [activePage, setActivePage] = useState('Claims')
+  const [user, setUser] = useState(() => {
+  const token = localStorage.getItem('insuranceClaimsToken')
+
+  if (!token) return null
+
+  return {
+    userName: localStorage.getItem('userName') || '',
+    role: localStorage.getItem('role') || '',
+  }
+})
+
+const [showPublicStatus, setShowPublicStatus] = useState(false)
+const navigation = [
+  'Dashboard',
+  'Claims',
+  'Investigations',
+  'Approvals',
+  'Payments',
+  'Policyholders',
+  'Branches',
+  'Adjusters',
+  ...(user?.role?.toLowerCase() === 'administrator' ? ['Employees'] : []),
+]
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('All statuses')
 
@@ -64,6 +94,25 @@ function App() {
       return matchesStatus && matchesQuery
     })
   }, [query, statusFilter])
+
+  if (showPublicStatus) {
+  return <PublicStatus />
+}
+
+if (!user) {
+  return (
+    <Login
+      onLogin={(data) => {
+        setUser({
+          userName: data.userName,
+          role: data.role,
+        })
+        setActivePage('Dashboard')
+      }}
+      onPublicStatus={() => setShowPublicStatus(true)}
+    />
+  )
+}
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-800">
@@ -89,7 +138,9 @@ function App() {
         <div className="mt-auto border-t border-[#2c3d61] px-3 pt-5">
           <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Signed in as</p>
           <strong>Chris Gengachris</strong>
-          <span className="mt-1 block text-sm text-slate-400">Claims Manager</span>
+          <span className="mt-1 block text-sm text-slate-400">
+  Insurance Claims
+</span>
         </div>
       </aside>
 
@@ -104,6 +155,16 @@ function App() {
             <div className="flex size-9 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700" aria-label="Chris Gengachris">CG</div>
           </div>
         </header>
+
+        {activePage === 'Employees' ? (
+  <Employees />
+) : activePage === 'Policyholders' ? (
+  <Policyholders />
+) : activePage === 'Branches' ? (
+  <Branches />
+) : activePage === 'Adjusters' ? (
+  <Adjusters />
+) : (
 
         <section className="mx-auto max-w-[1440px] p-6 lg:p-11">
           <div className="mb-7 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
@@ -140,6 +201,7 @@ function App() {
             </div>
           </section>
         </section>
+)}
       </main>
     </div>
   )
