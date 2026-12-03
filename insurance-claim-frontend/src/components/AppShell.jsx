@@ -36,15 +36,20 @@ export default function AppShell() {
 
   useEffect(() => {
     let active = true
-    getUnreadNoticeCount()
-      .then((count) => {
+    async function refreshUnread() {
+      try {
+        const count = await getUnreadNoticeCount()
         if (active) setUnread(count.unread)
-      })
-      .catch(() => {
+      } catch {
         if (active) setUnread(0)
-      })
+      }
+    }
+
+    void refreshUnread()
+    window.addEventListener('notices-updated', refreshUnread)
     return () => {
       active = false
+      window.removeEventListener('notices-updated', refreshUnread)
     }
   }, [location.pathname])
 
