@@ -1,0 +1,269 @@
+
+/* =========================================
+   1. Main page background and layout
+   ========================================= */
+.public-status-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 50px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #F1F5F9;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   2. Main white card
+   ========================================= */
+.public-status-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 40px;
+  background-color: #FFFFFF;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(20, 45, 78, 0.09);
+  box-sizing: border-box;
+}
+
+/* =========================================
+   3. Heading and introductory text
+   ========================================= */
+.public-status-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.public-status-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background-color: #E6F4F1;
+  color: #168C83;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.public-status-header h1 {
+  margin: 0 0 12px;
+  color: #142D4E;
+  font-size: 27px;
+}
+
+.public-status-header p {
+  margin: 0;
+  color: #64748B;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   4. Form layout
+   ========================================= */
+.public-status-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.public-status-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.public-status-field label {
+  color: #142D4E;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.public-status-field input {
+  width: 100%;
+  height: 47px;
+  padding: 0 14px;
+  border: 1px solid #CBD5E1;
+  border-radius: 7px;
+  background-color: #FFFFFF;
+  color: #142D4E;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.public-status-field input::placeholder {
+  color: #94A3B8;
+}
+
+.public-status-field input:focus {
+  border-color: #168C83;
+  box-shadow: 0 0 0 3px rgba(22, 140, 131, 0.12);
+}
+
+.public-status-field small {
+  color: #64748B;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   5. Error message
+   ========================================= */
+.public-status-error {
+  padding: 12px 14px;
+  border: 1px solid #FECACA;
+  border-radius: 7px;
+  background-color: #FEF2F2;
+  color: #B91C1C;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   6. Search and Clear buttons
+   ========================================= */
+.public-status-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 5px;
+}
+
+.public-status-actions button {
+  min-height: 46px;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.public-status-search-button {
+  flex: 1;
+  background-color: #168C83;
+  color: #FFFFFF;
+}
+
+.public-status-search-button:hover {
+  background-color: #11756E;
+}
+
+.public-status-reset-button {
+  width: 110px;
+  background-color: #E2E8F0;
+  color: #142D4E;
+}
+
+.public-status-reset-button:hover {
+  background-color: #CBD5E1;
+}
+
+.public-status-actions button:active {
+  transform: scale(0.98);
+}
+
+/* =========================================
+   7. Successful claim status result
+   ========================================= */
+.public-status-result {
+  margin-top: 28px;
+  padding: 22px;
+  border: 1px solid #B7E4D8;
+  border-radius: 9px;
+  background-color: #F0FAF7;
+  text-align: center;
+}
+
+.public-status-result-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.public-status-result h2 {
+  margin: 0 0 10px;
+  color: #168C83;
+  font-size: 24px;
+}
+
+.public-status-result p {
+  margin: 0;
+  color: #64748B;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   8. Privacy message
+   ========================================= */
+.public-status-privacy {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #E2E8F0;
+}
+
+.public-status-privacy span {
+  font-size: 17px;
+}
+
+.public-status-privacy p {
+  margin: 0;
+  color: #64748B;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   9. Keep input text visible in the browser
+   ========================================= */
+.public-status-field input {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  -webkit-text-fill-color: #142D4E !important;
+  caret-color: #142D4E !important;
+}
+
+.public-status-field input:-webkit-autofill,
+.public-status-field input:-webkit-autofill:hover,
+.public-status-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #142D4E !important;
+  caret-color: #142D4E !important;
+}
+
+/* =========================================
+   10. Responsive layout for smaller screens
+   ========================================= */
+@media (max-width: 600px) {
+  .public-status-page {
+    padding: 25px 14px;
+    align-items: flex-start;
+  }
+
+  .public-status-card {
+    padding: 25px 20px;
+  }
+
+  .public-status-header h1 {
+    font-size: 23px;
+  }
+
+  .public-status-actions {
+    flex-direction: column;
+  }
+
+  .public-status-reset-button {
+    width: 100%;
+  }
+}
