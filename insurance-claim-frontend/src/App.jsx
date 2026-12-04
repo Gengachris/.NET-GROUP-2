@@ -1,27 +1,19 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell.jsx'
 import ClaimDetailPage from './pages/ClaimDetailPage.jsx'
+import ClaimRegistrationPage from './pages/ClaimRegistrationPage.jsx'
 import ClaimsPage from './pages/ClaimsPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
 import InvestigationPage from './pages/InvestigationPage.jsx'
 import NoticesPage from './pages/NoticesPage.jsx'
 import ApprovalPage from './pages/ApprovalPage.jsx'
-
-function PlaceholderPage({ title }) {
-  return (
-    <section className="rounded-lg border border-slate-200 bg-white p-6">
-      <h1 className="text-xl font-bold text-slate-800">{title}</h1>
-      <p className="mt-2 text-sm text-slate-500">
-        This screen will be implemented in its dedicated task.
-      </p>
-    </section>
-  )
-}
 
 export default function App() {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route index element={<PlaceholderPage title="Dashboard" />} />
+        <Route index element={<DashboardPage />} />
+        <Route path="claims/new" element={<ClaimRegistrationPage />} />
         <Route path="claims" element={<ClaimsPage />} />
         <Route path="claims/:claimId" element={<ClaimDetailPage />} />
         <Route path="investigations" element={<InvestigationPage />} />

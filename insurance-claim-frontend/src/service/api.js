@@ -66,6 +66,44 @@ export async function getClaim(claimId) {
   return request(`/Claims/${claimId}`)
 }
 
+function dashboardQuery(filters = {}) {
+  const params = new URLSearchParams()
+  if (filters.status) params.set('status', filters.status)
+  if (filters.branchId) params.set('branchId', filters.branchId)
+  if (filters.late) params.set('late', 'true')
+  return params.toString()
+}
+
+export function getDashboardSummary(filters = {}) {
+  const query = dashboardQuery(filters)
+  return request(`/Dashboard${query ? `?${query}` : ''}`)
+}
+
+export async function downloadDashboardCsv(filters = {}) {
+  const query = dashboardQuery(filters)
+  const token = localStorage.getItem('insuranceClaimsToken')
+  const headers = new Headers()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+
+  const response = await fetch(`${API_URL}/Dashboard/csv${query ? `?${query}` : ''}`, {
+    headers,
+  })
+
+  if (!response.ok) {
+    let message = 'The request could not be completed.'
+    let data = null
+    try {
+      data = await response.json()
+      message = data.message || message
+    } catch {
+      message = response.statusText || message
+    }
+    throw new ApiError(message, response.status, data)
+  }
+
+  return response.blob()
+}
+
 export async function getClaimCover(claimId) {
   return request(`/Claims/${claimId}/cover`)
 }
@@ -145,4 +183,12 @@ export async function markNoticeAsRead(noticeId) {
 
 export async function getEmployees() {
   return request('/Employees')
+}
+
+export async function getPolicyHolders() {
+  return request('/PolicyHolders')
+}
+
+export async function getBranches() {
+  return request('/Branches')
 }
