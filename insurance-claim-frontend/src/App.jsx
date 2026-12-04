@@ -3,6 +3,7 @@ import AppShell from './components/AppShell.jsx'
 import ClaimDetailPage from './pages/ClaimDetailPage.jsx'
 import ClaimsPage from './pages/ClaimsPage.jsx'
 import InvestigationPage from './pages/InvestigationPage.jsx'
+import NoticesPage from './pages/NoticesPage.jsx'
 import ApprovalPage from './pages/ApprovalPage.jsx'
 
 function PlaceholderPage({ title }) {
@@ -25,7 +26,7 @@ export default function App() {
         <Route path="claims/:claimId" element={<ClaimDetailPage />} />
         <Route path="investigations" element={<InvestigationPage />} />
         <Route path="approvals" element={<ApprovalPage />} />
-        <Route path="notices" element={<PlaceholderPage title="Notices" />} />
+        <Route path="notices" element={<NoticesPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
