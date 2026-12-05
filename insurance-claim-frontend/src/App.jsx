@@ -1,5 +1,18 @@
+
+import { useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+
 import AppShell from './components/AppShell.jsx'
+
+// Existing pages from your branch
+import Login from './pages/Login'
+import Employees from './pages/Employees'
+import Policyholders from './pages/Policyholders'
+import Branches from './pages/Branches'
+import Adjusters from './pages/Adjusters'
+import PublicStatus from './pages/PublicStatus'
+
+// Existing pages from dev
 import ClaimDetailPage from './pages/ClaimDetailPage.jsx'
 import ClaimRegistrationPage from './pages/ClaimRegistrationPage.jsx'
 import ClaimsPage from './pages/ClaimsPage.jsx'
@@ -9,16 +22,62 @@ import NoticesPage from './pages/NoticesPage.jsx'
 import ApprovalPage from './pages/ApprovalPage.jsx'
 
 export default function App() {
+  const [user, setUser] = useState(() => {
+    const token = localStorage.getItem('insuranceClaimsToken')
+
+    if (!token) return null
+
+    return {
+      userName: localStorage.getItem('userName') || '',
+      role: localStorage.getItem('role') || '',
+    }
+  })
+
+  const [showPublicStatus, setShowPublicStatus] = useState(false)
+
+  // Public claim lookup does not require login
+  if (showPublicStatus) {
+    return <PublicStatus />
+  }
+
+  // Show login when the user is not authenticated
+  if (!user) {
+    return (
+      <Login
+        onLogin={(data) => {
+          setUser({
+            userName: data.userName,
+            role: data.role,
+          })
+        }}
+        onPublicStatus={() => setShowPublicStatus(true)}
+      />
+    )
+  }
+
+  // Authenticated application routes
   return (
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<DashboardPage />} />
+
+        {/* Claims */}
         <Route path="claims/new" element={<ClaimRegistrationPage />} />
         <Route path="claims" element={<ClaimsPage />} />
         <Route path="claims/:claimId" element={<ClaimDetailPage />} />
+
+        {/* Other existing modules from dev */}
         <Route path="investigations" element={<InvestigationPage />} />
         <Route path="approvals" element={<ApprovalPage />} />
         <Route path="notices" element={<NoticesPage />} />
+
+        {/* Your six integrated screens */}
+        <Route path="employees" element={<Employees />} />
+        <Route path="policyholders" element={<Policyholders />} />
+        <Route path="branches" element={<Branches />} />
+        <Route path="adjusters" element={<Adjusters />} />
+
+        {/* Unknown pages return to dashboard */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
