@@ -66,3 +66,25 @@ flowchart TD
   approved --> paid
   partial --> paid
 ```
+
+
+# Screens
+
+## Login
+
+Staff sign in with a username and password. The public status check is opened from this page.
+
+## Public status
+
+A policyholder does not sign in. The page asks for the policy number, the claim number, and the last four digits of the phone number. It calls POST /api/public/lookup and shows the claim status.
+
+## Employees, policyholders, branches, and adjusters
+
+These pages list records and can create, update, and delete a record.
+
+- Employees: /employees
+- Policyholders: /policyholders
+- Branches: /branches
+- Adjusters: /adjusters
+
+The same four links are in the left menu and in the mobile menu.
