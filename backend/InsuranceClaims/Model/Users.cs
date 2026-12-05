@@ -13,5 +13,8 @@
         public int? branchId { get; set; }
         public decimal? approvalLimit { get; set; }
         public Roles? role { get; set; }
+
+        public string? authenticatorSecret { get; set; }
+        public bool authenticatorConfirmed { get; set; }
     }
 }
