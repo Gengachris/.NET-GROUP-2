@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
 import AppShell from './components/AppShell.jsx'
@@ -34,6 +34,19 @@ export default function App() {
   })
 
   const [showPublicStatus, setShowPublicStatus] = useState(false)
+  const [sessionExpired, setSessionExpired] = useState(false)
+  const handleLogin = useCallback((data) => {
+    localStorage.setItem('claimTrackLastActivity', String(Date.now()))
+    setUser({
+      userName: data.userName,
+      role: data.role,
+    })
+    setSessionExpired(false)
+  }, [])
+  const handleSessionExpired = useCallback(() => {
+    setUser(null)
+    setSessionExpired(true)
+  }, [])
 
   // Public claim lookup does not require login
   if (showPublicStatus) {
@@ -43,22 +56,27 @@ export default function App() {
   // Show login when the user is not authenticated
   if (!user) {
     return (
-      <Login
-        onLogin={(data) => {
-          setUser({
-            userName: data.userName,
-            role: data.role,
-          })
-        }}
-        onPublicStatus={() => setShowPublicStatus(true)}
-      />
+      <>
+        {sessionExpired && (
+          <div
+            className="fixed inset-x-4 top-4 z-50 mx-auto max-w-xl rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 shadow-lg"
+            role="status"
+          >
+            Your session was locked after 5 minutes of inactivity. Sign in again to continue.
+          </div>
+        )}
+        <Login
+          onLogin={handleLogin}
+          onPublicStatus={() => setShowPublicStatus(true)}
+        />
+      </>
     )
   }
 
   // Authenticated application routes
   return (
     <Routes>
-      <Route element={<AppShell />}>
+      <Route element={<AppShell onSessionExpired={handleSessionExpired} />}>
         <Route index element={<DashboardPage />} />
 
         {/* Claims */}

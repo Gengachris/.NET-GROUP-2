@@ -78,6 +78,10 @@ export async function login(userName, password) {
 
 export function logout() {
   localStorage.removeItem('insuranceClaimsToken')
+  localStorage.removeItem('userId')
+  localStorage.removeItem('userName')
+  localStorage.removeItem('role')
+  localStorage.removeItem('claimTrackLastActivity')
 }
 
 // EMPLOYEES
