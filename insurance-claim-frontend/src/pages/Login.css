@@ -185,6 +185,69 @@
   margin-bottom: 15px;
 }
 
+.authenticator-setup,
+.authenticator-instructions {
+  margin: 0 0 20px;
+  padding: 14px;
+  border: 1px solid #D5DDE7;
+  border-radius: 8px;
+  background-color: #F8FAFC;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.authenticator-account {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.authenticator-secret-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #142D4E;
+  font-weight: bold;
+}
+
+.authenticator-secret {
+  display: block;
+  padding: 10px;
+  border-radius: 6px;
+  background: #E2E8F0;
+  color: #142D4E;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.authenticator-uri {
+  margin-top: 12px;
+  text-align: left;
+}
+
+.authenticator-uri summary {
+  color: #168C83;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.authenticator-uri code {
+  display: block;
+  margin-top: 8px;
+  color: #475569;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.authenticator-warning {
+  margin: 12px 0 0;
+  color: #92400E;
+}
+
 
 .login-card .login-button:disabled {
   background-color: #64748B;

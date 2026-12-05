@@ -66,14 +66,36 @@ async function request(endpoint, options = {}) {
 }
 
 // AUTHENTICATION
-export async function login(userName, password) {
-  const result = await request('/Auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ userName, password }),
-  })
+function saveAuthenticationToken(result) {
+  if (!result?.token) {
+    throw new ApiError('The authentication response did not include a token.', 502, result)
+  }
 
   localStorage.setItem('insuranceClaimsToken', result.token)
   return result
+}
+
+export async function login(userName, password, code) {
+  localStorage.removeItem('insuranceClaimsToken')
+  const result = await request('/Auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ userName, password, ...(code ? { code } : {}) }),
+  })
+
+  if (!result?.authenticatorSetup) {
+    saveAuthenticationToken(result)
+  }
+
+  return result
+}
+
+export async function confirmAuthenticator(userName, password, code) {
+  const result = await request('/Auth/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ userName, password, code }),
+  })
+
+  return saveAuthenticationToken(result)
 }
 
 export function logout() {
