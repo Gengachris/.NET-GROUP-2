@@ -100,6 +100,10 @@ export async function confirmAuthenticator(userName, password, code) {
 
 export function logout() {
   localStorage.removeItem('insuranceClaimsToken')
+  localStorage.removeItem('userId')
+  localStorage.removeItem('userName')
+  localStorage.removeItem('role')
+  localStorage.removeItem('claimTrackLastActivity')
 }
 
 // EMPLOYEES

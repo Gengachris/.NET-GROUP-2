@@ -1,1 +1,324 @@
 @import 'tailwindcss';
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'] body {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] .bg-white {
+  background-color: #1e293b;
+}
+
+:root[data-theme='dark'] .bg-slate-50,
+:root[data-theme='dark'] .bg-slate-100 {
+  background-color: #0f172a;
+}
+
+:root[data-theme='dark'] .bg-slate-900 {
+  background-color: #334155;
+}
+
+:root[data-theme='dark'] .bg-blue-50 {
+  background-color: #172554;
+}
+
+:root[data-theme='dark'] .text-slate-800,
+:root[data-theme='dark'] .text-slate-700,
+:root[data-theme='dark'] .text-slate-600,
+:root[data-theme='dark'] .text-slate-900 {
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] .text-slate-500,
+:root[data-theme='dark'] .text-slate-400 {
+  color: #94a3b8;
+}
+
+:root[data-theme='dark'] .border-slate-200,
+:root[data-theme='dark'] .border-slate-300 {
+  border-color: #475569;
+}
+
+:root[data-theme='dark'] .border-blue-200 {
+  border-color: #1d4ed8;
+}
+
+:root[data-theme='dark'] .hover\:bg-slate-50:hover,
+:root[data-theme='dark'] .hover\:bg-slate-100:hover {
+  background-color: #334155;
+}
+
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] select,
+:root[data-theme='dark'] textarea {
+  background-color: #1e293b;
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] input::placeholder,
+:root[data-theme='dark'] textarea::placeholder {
+  color: #94a3b8;
+}
+
+:root[data-theme='dark'] :is(
+  .employees-page,
+  .policyholders-page,
+  .branches-page,
+  .adjusters-page
+) {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] :is(
+  .employee-message,
+  .employees-search,
+  .employee-form-container,
+  .employees-table-container,
+  .employee-details-container,
+  .policyholder-message,
+  .policyholders-search,
+  .policyholder-form-container,
+  .policyholders-table-container,
+  .branch-message,
+  .branches-search,
+  .branch-form-container,
+  .branches-table-container,
+  .branch-details-container,
+  .adjuster-message,
+  .adjusters-search,
+  .adjuster-form-container,
+  .adjusters-table-container,
+  .adjuster-details-container,
+  .assigned-claims-table-container,
+  .no-assigned-claims
+) {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+:root[data-theme='dark'] :is(
+  .employees-header h1,
+  .employee-form-container h2,
+  .employee-details-header h2,
+  .employee-form-group > label,
+  .employee-details-grid strong,
+  .policyholders-header h1,
+  .policyholder-form-container h2,
+  .policyholder-form-group label,
+  .policyholder-form-container strong,
+  .branches-header h1,
+  .branch-form-container h2,
+  .branch-details-header h2,
+  .branch-form-group label,
+  .branch-details-container strong,
+  .adjusters-header h1,
+  .adjuster-form-container h2,
+  .adjuster-details-header h2,
+  .adjuster-form-group label,
+  .adjuster-details-grid strong,
+  .assigned-claims-section h3
+) {
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] :is(
+  .employees-header p,
+  .employee-details-grid p,
+  .employee-empty,
+  .policyholders-header p,
+  .policyholder-form-container > p,
+  .branches-header p,
+  .branch-data-mode,
+  .branch-empty,
+  .branch-details-container p,
+  .adjusters-header p,
+  .adjuster-details-grid p,
+  .adjuster-empty,
+  .no-assigned-claims
+) {
+  color: #94a3b8 !important;
+}
+
+:root[data-theme='dark'] :is(
+  .employees-search input,
+  .employee-form-group input:not([type='checkbox']),
+  .employee-form-group select,
+  .policyholders-search input,
+  .policyholder-form-group input,
+  .branches-search input,
+  .branch-form-group input:not([type='checkbox']),
+  .adjusters-search input,
+  .adjuster-form-group input:not([type='checkbox']),
+  .adjuster-form-group select
+) {
+  background-color: #1e293b !important;
+  border-color: #475569;
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+  caret-color: #e2e8f0 !important;
+}
+
+:root[data-theme='dark'] :is(
+  .employees-search input,
+  .employee-form-container input,
+  .policyholders-search input,
+  .policyholder-form-container input,
+  .branches-search input,
+  .branch-form-container input,
+  .adjusters-search input,
+  .adjuster-form-container input
+)::placeholder {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+
+:root[data-theme='dark'] :is(
+  .employees-table th,
+  .policyholders-table th,
+  .branches-table th,
+  .adjusters-table th,
+  .assigned-claims-table th
+) {
+  background-color: #172554;
+}
+
+:root[data-theme='dark'] :is(
+  .employees-table td,
+  .policyholders-table td,
+  .branches-table td,
+  .adjusters-table td,
+  .assigned-claims-table td
+) {
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] :is(
+  .employees-table tbody tr:hover,
+  .policyholders-table tbody tr:hover,
+  .branches-table tbody tr:hover,
+  .adjusters-table tbody tr:hover
+) {
+  background-color: #334155;
+}
+
+:root[data-theme='dark'] :is(
+  .add-employee-button,
+  .save-employee-button,
+  .add-policyholder-button,
+  .save-policyholder-button,
+  .add-branch-button,
+  .save-branch-button,
+  .add-adjuster-button,
+  .save-adjuster-button
+) {
+  background-color: #2563eb;
+  color: #fff;
+}
+
+:root[data-theme='dark'] :is(
+  .add-employee-button:hover,
+  .save-employee-button:hover,
+  .add-policyholder-button:hover,
+  .save-policyholder-button:hover,
+  .add-branch-button:hover,
+  .save-branch-button:hover,
+  .add-adjuster-button:hover,
+  .save-adjuster-button:hover
+) {
+  background-color: #3b82f6;
+}
+
+:root[data-theme='dark'] :is(
+  .cancel-employee-button,
+  .close-employee-details,
+  .cancel-policyholder-button,
+  .cancel-branch-button,
+  .close-details-button,
+  .cancel-adjuster-button,
+  .close-adjuster-details
+) {
+  background-color: #334155;
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] :is(
+  .cancel-employee-button:hover,
+  .close-employee-details:hover,
+  .cancel-policyholder-button:hover,
+  .cancel-branch-button:hover,
+  .close-details-button:hover,
+  .cancel-adjuster-button:hover,
+  .close-adjuster-details:hover
+) {
+  background-color: #475569;
+}
+
+:root[data-theme='dark'] :is(
+  .view-employee-button,
+  .view-button,
+  .view-branch-button,
+  .view-adjuster-button
+) {
+  background-color: #0c4a6e;
+  color: #bae6fd;
+}
+
+:root[data-theme='dark'] :is(
+  .view-employee-button:hover,
+  .view-button:hover,
+  .view-branch-button:hover,
+  .view-adjuster-button:hover
+) {
+  background-color: #075985;
+}
+
+:root[data-theme='dark'] :is(
+  .edit-employee-button,
+  .employee-status.active,
+  .edit-button,
+  .edit-branch-button,
+  .branch-status.active,
+  .edit-adjuster-button,
+  .adjuster-status.active
+) {
+  background-color: #134e4a;
+  color: #99f6e4;
+}
+
+:root[data-theme='dark'] :is(
+  .edit-employee-button:hover,
+  .edit-button:hover,
+  .edit-branch-button:hover,
+  .edit-adjuster-button:hover
+) {
+  background-color: #115e59;
+}
+
+:root[data-theme='dark'] :is(
+  .delete-employee-button,
+  .employee-status.inactive,
+  .delete-button,
+  .delete-branch-button,
+  .branch-status.inactive,
+  .delete-adjuster-button,
+  .adjuster-status.inactive
+) {
+  background-color: #7f1d1d;
+  color: #fecaca;
+}
+
+:root[data-theme='dark'] :is(
+  .delete-employee-button:hover,
+  .delete-button:hover,
+  .delete-branch-button:hover,
+  .delete-adjuster-button:hover
+) {
+  background-color: #991b1b;
+}
