@@ -142,6 +142,8 @@ namespace InsuranceClaims.Controller
                 claim.claimNumber,
                 claim.status,
                 claim.rejectionReason,
+                claim.branchId,
+                claim.adjusterId,
                 claim.rowVersion
             });
         }
