@@ -127,6 +127,23 @@ public class RegisterApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Policyholder_can_be_created_without_email_phone_or_address()
+    {
+        var response = await _f.ClientFor("Administrator").PostAsJsonAsync("/api/policyholders", new
+        {
+            firstName = "Test",
+            lastName = "Person",
+            policyNumber = ApiFactory.Unique("POL"),
+            policyStartDate = "2026-01-01",
+            policyEndDate = "2026-12-31",
+            coverAmount = 500000m,
+            excessAmount = 20000m
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Branch_list_is_open_to_signed_in_staff()
     {
         var response = await _f.ClientFor("Claims Manager").GetAsync("/api/branches");
