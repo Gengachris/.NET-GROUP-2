@@ -12,16 +12,20 @@ const navigation = [
   { label: 'Claims', to: '/claims' },
   { label: 'Investigations', to: '/investigations' },
   { label: 'Approvals', to: '/approvals' },
-  { label: 'Employees', to: '/employees' },
+  { label: 'Employees', to: '/employees', adminOnly: true },
   { label: 'Policyholders', to: '/policyholders' },
-  { label: 'Branches', to: '/branches' },
+  { label: 'Branches', to: '/branches', adminOnly: true },
   { label: 'Adjusters', to: '/adjusters' },
 ]
 
-function NavigationLinks({ className, id, onNavigate, collapsed = false }) {
+function NavigationLinks({ className, id, onNavigate, collapsed = false, role }) {
+  const visibleNavigation = navigation.filter(
+    (item) => !item.adminOnly || role === 'Administrator'
+  )
+
   return (
     <nav className={className} aria-label="Main navigation" id={id}>
-      {navigation.map((item) => (
+      {visibleNavigation.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
@@ -44,7 +48,7 @@ function NavigationLinks({ className, id, onNavigate, collapsed = false }) {
   )
 }
 
-export default function AppShell({ onSessionExpired }) {
+export default function AppShell({ onSessionExpired, role }) {
   const [unread, setUnread] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
@@ -161,6 +165,7 @@ export default function AppShell({ onSessionExpired }) {
         <NavigationLinks
           className="grid gap-1"
           collapsed={sidebarCollapsed}
+          role={role}
         />
         <button
           className={`mt-auto rounded-lg border border-slate-600 py-2 text-sm text-slate-200 hover:bg-[#243860] ${
@@ -244,6 +249,7 @@ export default function AppShell({ onSessionExpired }) {
             className="grid gap-1 border-b border-slate-200 bg-[#122143] p-4 md:hidden"
             id="mobile-navigation"
             onNavigate={() => setMenuOpen(false)}
+            role={role}
           />
         )}
 

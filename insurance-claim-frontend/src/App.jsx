@@ -76,10 +76,12 @@ export default function App() {
     )
   }
 
+  const isAdministrator = user.role === 'Administrator'
+
   // Authenticated application routes
   return (
     <Routes>
-      <Route element={<AppShell onSessionExpired={handleSessionExpired} />}>
+      <Route element={<AppShell onSessionExpired={handleSessionExpired} role={user.role} />}>
         <Route index element={<DashboardPage />} />
 
         {/* Claims */}
@@ -93,9 +95,15 @@ export default function App() {
         <Route path="notices" element={<NoticesPage />} />
 
         {/* Your six integrated screens */}
-        <Route path="employees" element={<Employees />} />
+        <Route
+          path="employees"
+          element={isAdministrator ? <Employees /> : <Navigate to="/" replace />}
+        />
         <Route path="policyholders" element={<Policyholders />} />
-        <Route path="branches" element={<Branches />} />
+        <Route
+          path="branches"
+          element={isAdministrator ? <Branches /> : <Navigate to="/" replace />}
+        />
         <Route path="adjusters" element={<Adjusters />} />
 
         {/* Unknown pages return to dashboard */}
