@@ -25,7 +25,10 @@ export default function App() {
   const [user, setUser] = useState(() => {
     const token = localStorage.getItem('insuranceClaimsToken')
 
-    if (!token) return null
+    if (!token || token === 'undefined' || token === 'null') {
+      localStorage.removeItem('insuranceClaimsToken')
+      return null
+    }
 
     return {
       userName: localStorage.getItem('userName') || '',
