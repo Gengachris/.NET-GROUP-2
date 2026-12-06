@@ -89,7 +89,7 @@ These pages list records and can create, update, and delete a record.
 
 The same four links are in the left menu and in the mobile menu.
 
-## Screens built by Gengachris
+## Screens built by Genga chris
 
 - **Application shell and navigation:** shared menu, unread notice count, responsive navigation, zoom, dark mode, and the five-minute inactivity lock.
 - **Reusable sample list:** list rows and API error messages as a pattern for register screens.
