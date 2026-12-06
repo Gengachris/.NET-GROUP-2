@@ -94,10 +94,10 @@ namespace InsuranceClaims.Controller
             {
                 firstName = d.firstName.Trim(),
                 lastName = d.lastName.Trim(),
-                email = d.email,
-                phone = d.phone,
+                email = d.email ?? "",
+                phone = d.phone ?? "",
                 policyNumber = number,
-                address = d.address,
+                address = d.address ?? "",
                 createdAt = DateTime.Now,
                 policyStartDate = d.policyStartDate,
                 policyEndDate = d.policyEndDate,
@@ -128,10 +128,10 @@ namespace InsuranceClaims.Controller
 
             holder.firstName = d.firstName.Trim();
             holder.lastName = d.lastName.Trim();
-            holder.email = d.email;
-            holder.phone = d.phone;
+            holder.email = d.email ?? "" ?? "";
+            holder.phone = d.phone ?? "";
             holder.policyNumber = number;
-            holder.address = d.address;
+            holder.address = d.address ?? "";
             holder.policyStartDate = d.policyStartDate;
             holder.policyEndDate = d.policyEndDate;
             holder.coverAmount = d.coverAmount;
