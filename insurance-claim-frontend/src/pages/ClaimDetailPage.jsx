@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import {
+  addClaimNote,
   getClaim,
   getClaimCover,
   updateClaimStatus,
@@ -39,6 +40,8 @@ export default function ClaimDetailPage() {
   const [rejectionReason, setRejectionReason] = useState('')
   const [file, setFile] = useState(null)
   const [uploaded, setUploaded] = useState([])
+  const [noteText, setNoteText] = useState('')
+  const [savedNotes, setSavedNotes] = useState({ claimId: null, items: [] })
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -138,7 +141,39 @@ export default function ClaimDetailPage() {
     }
   }
 
+  async function saveNote(event) {
+    event.preventDefault()
+    if (!claim) return
+
+    const note = noteText.trim()
+    if (!note) {
+      setActionError(new Error('Enter a note before saving.'))
+      return
+    }
+
+    setBusy(true)
+    setActionError(null)
+    try {
+      const result = await addClaimNote(claim.claimId, { note })
+      setSavedNotes((current) => ({
+        claimId: claim.claimId,
+        items: [
+          result,
+          ...(current.claimId === claim.claimId ? current.items : []),
+        ],
+      }))
+      setNoteText('')
+    } catch (requestError) {
+      setActionError(requestError)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const availableActions = claim ? STATUS_ACTIONS[claim.status] || [] : []
+  const currentVisitNotes = savedNotes.claimId === claim?.claimId
+    ? savedNotes.items
+    : []
 
   return (
     <section>
@@ -262,6 +297,51 @@ export default function ClaimDetailPage() {
                 )}
               </form>
             </div>
+
+            <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+              <h2 className="text-lg font-bold">Diary notes</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Notes do not change the claim status. Earlier notes will appear when the API provides a notes-history endpoint.
+              </p>
+              <form className="mt-4" onSubmit={saveNote}>
+                <label className="block text-sm font-semibold" htmlFor="claim-note">
+                  Add a note
+                </label>
+                <textarea
+                  id="claim-note"
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+                  rows="3"
+                  value={noteText}
+                  onChange={(event) => setNoteText(event.target.value)}
+                  disabled={busy}
+                  required
+                />
+                <button
+                  className="mt-3 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  type="submit"
+                  disabled={busy || !noteText.trim()}
+                >
+                  {busy ? 'Saving...' : 'Save note'}
+                </button>
+              </form>
+
+              {currentVisitNotes.length > 0 ? (
+                <ul className="mt-5 grid gap-3">
+                  {currentVisitNotes.map((note) => (
+                    <li className="rounded-md border border-slate-200 bg-slate-50 p-3" key={note.noteId}>
+                      <p className="whitespace-pre-wrap text-sm">{note.note}</p>
+                      <p className="mt-2 text-xs text-slate-500">
+                        Saved by user {note.userId} · {new Date(note.createdAt).toLocaleString()}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-sm text-slate-500">
+                  No notes have been added during this visit.
+                </p>
+              )}
+            </section>
           </>
         )}
       </LoadingPanel>
