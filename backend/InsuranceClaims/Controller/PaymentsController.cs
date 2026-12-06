@@ -26,6 +26,7 @@ namespace InsuranceClaims.Controller
         {
             public decimal amount { get; set; }
             public string payeeName { get; set; } = "";
+            public string? phone { get; set; }
             public string paymentMethod { get; set; } = "";
         }
 
@@ -81,6 +82,8 @@ namespace InsuranceClaims.Controller
                 return BadRequest(new { message = "The payee name is required." });
             if (string.IsNullOrWhiteSpace(request.paymentMethod))
                 return BadRequest(new { message = "The payment method is required." });
+            if (request.phone != null && request.phone.Trim().Length > 50)
+                return BadRequest(new { message = "The phone number cannot be longer than 50 characters." });
 
             // Serializable stops two payments from slipping past the limit together.
             await using var transaction = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
@@ -106,7 +109,8 @@ namespace InsuranceClaims.Controller
                 paymentMethod = request.paymentMethod.Trim(),
                 paymentStatus = "Pending",
                 recordedBy = CurrentUserId(),
-                payeeName = request.payeeName.Trim()
+                payeeName = request.payeeName.Trim(),
+                phone = string.IsNullOrWhiteSpace(request.phone) ? null : request.phone.Trim()
             };
             _db.Payments.Add(row);
             await _db.SaveChangesAsync();
@@ -236,6 +240,7 @@ namespace InsuranceClaims.Controller
                 row.paymentMethod,
                 row.paymentStatus,
                 row.payeeName,
+                row.phone,
                 row.TransactionReference,
                 row.recordedBy,
                 row.confirmedBy,
