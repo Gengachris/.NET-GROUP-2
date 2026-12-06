@@ -1,5 +1,7 @@
+
 const API_URL = import.meta.env.VITE_API_URL || '/api'
 
+// Custom API error
 export class ApiError extends Error {
   constructor(message, status, data = null) {
     super(message)
@@ -9,10 +11,12 @@ export class ApiError extends Error {
   }
 }
 
+// Shared API request function
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('insuranceClaimsToken')
   const headers = new Headers(options.headers)
-  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
+  const isFormData =
+    typeof FormData !== 'undefined' && options.body instanceof FormData
 
   if (!headers.has('Content-Type') && options.body !== undefined && !isFormData) {
     headers.set('Content-Type', 'application/json')
@@ -27,14 +31,27 @@ async function request(endpoint, options = {}) {
     headers,
   })
 
+  const responseText = await response.text()
+  let result = null
+
+  if (responseText) {
+    try {
+      result = JSON.parse(responseText)
+    } catch {
+      result = responseText
+    }
+  }
+
   if (!response.ok) {
     let message = 'The request could not be completed.'
     let data = null
 
-    try {
-      data = await response.json()
-      message = data.message || message
-    } catch {
+    if (typeof result === 'string') {
+      message = result
+    } else if (result && typeof result === 'object') {
+      data = result
+      message = result.message || result.title || message
+    } else {
       message = response.statusText || message
     }
 
@@ -45,63 +62,161 @@ async function request(endpoint, options = {}) {
     return null
   }
 
-  return response.json()
+  return result
 }
 
-export async function login(userName, password) {
-  const result = await request('/Auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ userName, password }),
-  })
+// AUTHENTICATION
+function saveAuthenticationToken(result) {
+  if (!result?.token) {
+    throw new ApiError('The authentication response did not include a token.', 502, result)
+  }
 
   localStorage.setItem('insuranceClaimsToken', result.token)
   return result
 }
 
-export function logout() {
+export async function login(userName, password, code) {
   localStorage.removeItem('insuranceClaimsToken')
-}
-
-export async function getClaim(claimId) {
-  return request(`/Claims/${claimId}`)
-}
-
-function dashboardQuery(filters = {}) {
-  const params = new URLSearchParams()
-  if (filters.status) params.set('status', filters.status)
-  if (filters.branchId) params.set('branchId', filters.branchId)
-  if (filters.late) params.set('late', 'true')
-  return params.toString()
-}
-
-export function getDashboardSummary(filters = {}) {
-  const query = dashboardQuery(filters)
-  return request(`/Dashboard${query ? `?${query}` : ''}`)
-}
-
-export async function downloadDashboardCsv(filters = {}) {
-  const query = dashboardQuery(filters)
-  const token = localStorage.getItem('insuranceClaimsToken')
-  const headers = new Headers()
-  if (token) headers.set('Authorization', `Bearer ${token}`)
-
-  const response = await fetch(`${API_URL}/Dashboard/csv${query ? `?${query}` : ''}`, {
-    headers,
+  const result = await request('/Auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ userName, password, ...(code ? { code } : {}) }),
   })
 
-  if (!response.ok) {
-    let message = 'The request could not be completed.'
-    let data = null
-    try {
-      data = await response.json()
-      message = data.message || message
-    } catch {
-      message = response.statusText || message
-    }
-    throw new ApiError(message, response.status, data)
+  if (!result?.authenticatorSetup) {
+    saveAuthenticationToken(result)
   }
 
-  return response.blob()
+  return result
+}
+
+export async function confirmAuthenticator(userName, password, code) {
+  const result = await request('/Auth/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ userName, password, code }),
+  })
+
+  return saveAuthenticationToken(result)
+}
+
+export function logout() {
+  localStorage.removeItem('insuranceClaimsToken')
+  localStorage.removeItem('userId')
+  localStorage.removeItem('userName')
+  localStorage.removeItem('role')
+  localStorage.removeItem('claimTrackLastActivity')
+}
+
+// EMPLOYEES
+export async function getEmployees() {
+  return request('/Employees')
+}
+
+export async function createEmployee(employee) {
+  return request('/Employees', {
+    method: 'POST',
+    body: JSON.stringify(employee),
+  })
+}
+
+export async function updateEmployee(id, employee) {
+  return request(`/Employees/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(employee),
+  })
+}
+
+export async function deleteEmployee(id) {
+  return request(`/Employees/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+// POLICYHOLDERS
+export async function getPolicyHolders(searchTerm = '') {
+  const query = searchTerm
+    ? `?search=${encodeURIComponent(searchTerm)}`
+    : ''
+
+  return request(`/PolicyHolders${query}`)
+}
+
+export async function createPolicyHolder(policyholder) {
+  return request('/PolicyHolders', {
+    method: 'POST',
+    body: JSON.stringify(policyholder),
+  })
+}
+
+export async function updatePolicyHolder(id, policyholder) {
+  return request(`/PolicyHolders/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(policyholder),
+  })
+}
+
+export async function deletePolicyHolder(id) {
+  return request(`/PolicyHolders/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+// BRANCHES
+export async function getBranches() {
+  return request('/Branches')
+}
+
+export async function createBranch(branch) {
+  return request('/Branches', {
+    method: 'POST',
+    body: JSON.stringify(branch),
+  })
+}
+
+export async function updateBranch(id, branch) {
+  return request(`/Branches/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(branch),
+  })
+}
+
+export async function deleteBranch(id) {
+  return request(`/Branches/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+// ADJUSTERS
+export async function getAdjusters() {
+  return request('/Adjusters')
+}
+
+export async function createAdjuster(adjuster) {
+  return request('/Adjusters', {
+    method: 'POST',
+    body: JSON.stringify(adjuster),
+  })
+}
+
+export async function updateAdjuster(id, adjuster) {
+  return request(`/Adjusters/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(adjuster),
+  })
+}
+
+export async function deleteAdjuster(id) {
+  return request(`/Adjusters/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+export async function getAssignedClaims(adjusterId) {
+  return request(`/Adjusters/${adjusterId}/claims`)
+}
+
+// CLAIMS
+export async function getClaim(claimId) {
+  return request(`/Claims/${claimId}`)
 }
 
 export async function getClaimCover(claimId) {
@@ -122,10 +237,17 @@ export async function updateClaimStatus(claimId, status) {
   })
 }
 
-export async function saveInvestigation(claimId, investigation) {
-  return request(`/Investigations/${claimId}`, {
-    method: 'POST',
-    body: JSON.stringify(investigation),
+export async function assignClaimAdjuster(claimId, assignment) {
+  return request(`/Claims/${claimId}/adjuster`, {
+    method: 'PUT',
+    body: JSON.stringify(assignment),
+  })
+}
+
+export async function approveClaim(claimId, approval) {
+  return request(`/Claims/${claimId}/approve`, {
+    method: 'PUT',
+    body: JSON.stringify(approval),
   })
 }
 
@@ -146,17 +268,58 @@ export async function uploadEvidence(claimId, file) {
   })
 }
 
-export async function assignClaimAdjuster(claimId, assignment) {
-  return request(`/Claims/${claimId}/adjuster`, {
-    method: 'PUT',
-    body: JSON.stringify(assignment),
-  })
+// DASHBOARD
+function dashboardQuery(filters = {}) {
+  const params = new URLSearchParams()
+
+  if (filters.status) params.set('status', filters.status)
+  if (filters.branchId) params.set('branchId', filters.branchId)
+  if (filters.late) params.set('late', 'true')
+
+  return params.toString()
 }
 
-export async function approveClaim(claimId, approval) {
-  return request(`/Claims/${claimId}/approve`, {
-    method: 'PUT',
-    body: JSON.stringify(approval),
+export function getDashboardSummary(filters = {}) {
+  const query = dashboardQuery(filters)
+  return request(`/Dashboard${query ? `?${query}` : ''}`)
+}
+
+export async function downloadDashboardCsv(filters = {}) {
+  const query = dashboardQuery(filters)
+  const token = localStorage.getItem('insuranceClaimsToken')
+  const headers = new Headers()
+
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  const response = await fetch(
+    `${API_URL}/Dashboard/csv${query ? `?${query}` : ''}`,
+    { headers }
+  )
+
+  if (!response.ok) {
+    let message = 'The request could not be completed.'
+    let data = null
+
+    try {
+      data = await response.json()
+      message = data.message || message
+    } catch {
+      message = response.statusText || message
+    }
+
+    throw new ApiError(message, response.status, data)
+  }
+
+  return response.blob()
+}
+
+// INVESTIGATIONS
+export async function saveInvestigation(claimId, investigation) {
+  return request(`/Investigations/${claimId}`, {
+    method: 'POST',
+    body: JSON.stringify(investigation),
   })
 }
 
@@ -167,6 +330,7 @@ export async function submitInvestigation(claimId, investigation) {
   })
 }
 
+// NOTICES
 export async function getNotices() {
   return request('/Notices')
 }
@@ -181,14 +345,10 @@ export async function markNoticeAsRead(noticeId) {
   })
 }
 
-export async function getEmployees() {
-  return request('/Employees')
-}
-
-export async function getPolicyHolders() {
-  return request('/PolicyHolders')
-}
-
-export async function getBranches() {
-  return request('/Branches')
+// PUBLIC CLAIM STATUS
+export async function lookupPublicClaim(details) {
+  return request('/public/lookup', {
+    method: 'POST',
+    body: JSON.stringify(details),
+  })
 }
