@@ -112,12 +112,14 @@ export default function DashboardPage() {
           >
             {exporting ? 'Preparing export…' : 'Export claims'}
           </button>
-          <Link
-            className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-            to="/claims/new"
-          >
-            Submit a claim
-          </Link>
+          {['Administrator', 'Claims Manager'].includes(localStorage.getItem('role')) && (
+            <Link
+              className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              to="/claims/new"
+            >
+              Submit a claim
+            </Link>
+          )}
         </div>
       </div>
 

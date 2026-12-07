@@ -267,6 +267,40 @@ export async function approveClaim(claimId, approval) {
   })
 }
 
+export async function getEligiblePayments() {
+  return request('/Payments/eligible')
+}
+
+export async function searchPayments(term) {
+  return request(`/Payments/search?q=${encodeURIComponent(term)}`)
+}
+
+export async function getClaimPayments(claimId) {
+  return request(`/Payments/claim/${claimId}`)
+}
+
+export async function recordPayment(claimId, payment) {
+  return request(`/Payments/claim/${claimId}`, {
+    method: 'POST',
+    body: JSON.stringify(payment),
+  })
+}
+
+export async function confirmPayment(paymentId, confirmation) {
+  return request(`/Payments/${paymentId}/confirm`, {
+    method: 'PUT',
+    body: JSON.stringify(confirmation),
+  })
+}
+
+export async function deletePayment(paymentId) {
+  return request(`/Payments/${paymentId}`, { method: 'DELETE' })
+}
+
+export async function getPaymentReceipt(paymentId) {
+  return request(`/Payments/${paymentId}/receipt`)
+}
+
 export async function addClaimNote(claimId, note) {
   return request(`/Claims/${claimId}/notes`, {
     method: 'POST',
