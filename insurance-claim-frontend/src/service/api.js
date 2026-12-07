@@ -378,6 +378,10 @@ export async function downloadDashboardCsv(filters = {}) {
 }
 
 // INVESTIGATIONS
+export async function getInvestigations() {
+  return request('/Investigations')
+}
+
 export async function saveInvestigation(claimId, investigation) {
   return request(`/Investigations/${claimId}`, {
     method: 'POST',
