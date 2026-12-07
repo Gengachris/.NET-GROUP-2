@@ -162,5 +162,7 @@ namespace InsuranceClaims.Controller
             await _db.SaveChangesAsync();
             return NoContent();
         }
+
+
     }
 }
