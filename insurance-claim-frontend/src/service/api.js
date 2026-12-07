@@ -219,6 +219,18 @@ export async function getAssignedClaims(adjusterId) {
 }
 
 // CLAIMS
+export async function getClaims(filters = {}) {
+  const params = new URLSearchParams()
+  const claimNumber = filters.claimNumber?.trim()
+
+  if (filters.status) params.set('status', filters.status)
+  if (claimNumber) params.set('claimNumber', claimNumber)
+  if (filters.branchId) params.set('branchId', filters.branchId)
+
+  const query = params.toString()
+  return request(`/Claims${query ? `?${query}` : ''}`)
+}
+
 export async function getClaim(claimId) {
   return request(`/Claims/${claimId}`)
 }
