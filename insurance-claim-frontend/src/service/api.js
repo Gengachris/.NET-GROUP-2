@@ -186,8 +186,12 @@ export async function deleteBranch(id) {
 }
 
 // ADJUSTERS
-export async function getAdjusters() {
-  return request('/Adjusters')
+export async function getAdjusters(branchId) {
+  const query = branchId === undefined || branchId === null
+    ? ''
+    : `?branchId=${encodeURIComponent(branchId)}`
+
+  return request(`/Adjusters${query}`)
 }
 
 export async function createAdjuster(adjuster) {
