@@ -235,6 +235,18 @@ export async function getClaim(claimId) {
   return request(`/Claims/${claimId}`)
 }
 
+export async function getClaimNotes(claimId) {
+  return request(`/Claims/${claimId}/notes`)
+}
+
+export async function getClaimEvidence(claimId) {
+  return request(`/Claims/${claimId}/evidence`)
+}
+
+export async function getClaimHistory(claimId) {
+  return request(`/Claims/${claimId}/history`)
+}
+
 export async function getClaimCover(claimId) {
   return request(`/Claims/${claimId}/cover`)
 }

@@ -98,6 +98,36 @@ namespace InsuranceClaims.Controller
             return Ok(notes);
         }
 
+        [HttpGet("{id:int}/history")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        public async Task<IActionResult> History(int id)
+        {
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
+
+            var history = await _db.ClaimHistory
+                .Where(row => row.claimId == id)
+                .OrderBy(row => row.changeDate)
+                .ThenBy(row => row.historyId)
+                .Select(row => new
+                {
+                    row.historyId,
+                    row.claimId,
+                    row.oldStatus,
+                    row.NewStatus,
+                    row.changedBy,
+                    row.changeDate,
+                    row.remarks
+                })
+                .ToListAsync();
+
+            return Ok(history);
+        }
+
         [HttpGet("{id:int}/evidence")]
         [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
         public async Task<IActionResult> Evidence(int id)
