@@ -1,26 +1,23 @@
 
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
 import AppShell from './components/AppShell.jsx'
 
-// Existing pages from your branch
-import Login from './pages/Login'
-import Employees from './pages/Employees'
-import Policyholders from './pages/Policyholders'
-import Branches from './pages/Branches'
-import Adjusters from './pages/Adjusters'
-import PublicStatus from './pages/PublicStatus'
-
-// Existing pages from dev
-import ClaimDetailPage from './pages/ClaimDetailPage.jsx'
-import ClaimRegistrationPage from './pages/ClaimRegistrationPage.jsx'
-import ClaimsPage from './pages/ClaimsPage.jsx'
-import DashboardPage from './pages/DashboardPage.jsx'
-import InvestigationPage from './pages/InvestigationPage.jsx'
-import NoticesPage from './pages/NoticesPage.jsx'
-import ApprovalPage from './pages/ApprovalPage.jsx'
-import PaymentsPage from './pages/PaymentsPage.jsx'
+const Login = lazy(() => import('./pages/Login'))
+const Employees = lazy(() => import('./pages/Employees'))
+const Policyholders = lazy(() => import('./pages/Policyholders'))
+const Branches = lazy(() => import('./pages/Branches'))
+const Adjusters = lazy(() => import('./pages/Adjusters'))
+const PublicStatus = lazy(() => import('./pages/PublicStatus'))
+const ClaimDetailPage = lazy(() => import('./pages/ClaimDetailPage.jsx'))
+const ClaimRegistrationPage = lazy(() => import('./pages/ClaimRegistrationPage.jsx'))
+const ClaimsPage = lazy(() => import('./pages/ClaimsPage.jsx'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
+const InvestigationPage = lazy(() => import('./pages/InvestigationPage.jsx'))
+const NoticesPage = lazy(() => import('./pages/NoticesPage.jsx'))
+const ApprovalPage = lazy(() => import('./pages/ApprovalPage.jsx'))
+const PaymentsPage = lazy(() => import('./pages/PaymentsPage.jsx'))
 
 function RolePage({ roles, children }) {
   const role = localStorage.getItem('role')
@@ -70,12 +67,17 @@ export default function App() {
 
   // Public claim lookup does not require login
   if (showPublicStatus) {
-    return <PublicStatus />
+    return (
+      <Suspense fallback={<p className="p-6 text-sm text-slate-500">Loading…</p>}>
+        <PublicStatus />
+      </Suspense>
+    )
   }
 
   // Show login when the user is not authenticated
   if (!user) {
     return (
+      <Suspense fallback={<p className="p-6 text-sm text-slate-500">Loading…</p>}>
       <>
         {sessionExpired && (
           <div
@@ -90,11 +92,13 @@ export default function App() {
           onPublicStatus={() => setShowPublicStatus(true)}
         />
       </>
+      </Suspense>
     )
   }
 
   // Authenticated application routes
   return (
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Loading…</p>}>
     <Routes>
       <Route element={<AppShell onSessionExpired={handleSessionExpired} />}>
         <Route index element={<DashboardPage />} />
@@ -118,5 +122,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </Suspense>
   )
 }

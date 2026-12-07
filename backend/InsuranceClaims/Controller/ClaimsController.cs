@@ -31,12 +31,13 @@ namespace InsuranceClaims.Controller
                 && !User.IsInRole("Administrator")
                 && !User.IsInRole("Claims Manager"))
             {
-                var adjusterIds = await _db.Adjusters
-                    .Where(row => row.userId == CurrentUserId() && row.isActive)
-                    .Select(row => row.adjusterId)
-                    .ToListAsync();
+                var userId = CurrentUserId();
                 claims = claims.Where(row =>
-                    row.adjusterId != null && adjusterIds.Contains(row.adjusterId.Value));
+                    row.adjusterId != null
+                    && _db.Adjusters.Any(adjuster =>
+                        adjuster.adjusterId == row.adjusterId
+                        && adjuster.userId == userId
+                        && adjuster.isActive));
             }
 
             if (!string.IsNullOrWhiteSpace(status))
