@@ -113,6 +113,7 @@ namespace InsuranceClaims.Data
                 payment.Property(row => row.paymentAmount).HasColumnType("decimal(18,2)");
                 payment.Property(row => row.paymentStatus).HasMaxLength(50);
                 payment.Property(row => row.confirmedAt).HasColumnType("datetime");
+                payment.Property(row => row.phone).HasMaxLength(50);
             });
         }
     }

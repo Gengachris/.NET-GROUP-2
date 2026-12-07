@@ -11,6 +11,7 @@
         public string? TransactionReference { get; set; }
         public int recordedBy { get; set; }
         public string? payeeName { get; set; }
+        public string? phone { get; set; }
         public int? confirmedBy { get; set; }
         public DateTime? confirmedAt { get; set; }
     }

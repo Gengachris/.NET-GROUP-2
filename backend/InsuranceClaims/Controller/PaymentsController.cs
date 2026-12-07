@@ -26,6 +26,7 @@ namespace InsuranceClaims.Controller
         {
             public decimal amount { get; set; }
             public string payeeName { get; set; } = "";
+            public string? phone { get; set; }
             public string paymentMethod { get; set; } = "";
         }
 
@@ -81,6 +82,8 @@ namespace InsuranceClaims.Controller
                 return BadRequest(new { message = "The payee name is required." });
             if (string.IsNullOrWhiteSpace(request.paymentMethod))
                 return BadRequest(new { message = "The payment method is required." });
+            if (request.phone != null && request.phone.Trim().Length > 50)
+                return BadRequest(new { message = "The phone number cannot be longer than 50 characters." });
 
             // Serializable stops two payments from slipping past the limit together.
             await using var transaction = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
@@ -106,7 +109,8 @@ namespace InsuranceClaims.Controller
                 paymentMethod = request.paymentMethod.Trim(),
                 paymentStatus = "Pending",
                 recordedBy = CurrentUserId(),
-                payeeName = request.payeeName.Trim()
+                payeeName = request.payeeName.Trim(),
+                phone = string.IsNullOrWhiteSpace(request.phone) ? null : request.phone.Trim()
             };
             _db.Payments.Add(row);
             await _db.SaveChangesAsync();
@@ -236,6 +240,7 @@ namespace InsuranceClaims.Controller
                 row.paymentMethod,
                 row.paymentStatus,
                 row.payeeName,
+                row.phone,
                 row.TransactionReference,
                 row.recordedBy,
                 row.confirmedBy,
@@ -284,6 +289,132 @@ namespace InsuranceClaims.Controller
                     createdAt = DateTime.Now
                 });
             }
+        }
+        //  claims that can still take a payment, with their balances.
+        [HttpGet("eligible")]
+        [Authorize(Roles = ReadRoles)]
+        public async Task<IActionResult> Eligible()
+        {
+            var claims = await _db.Claims.AsNoTracking()
+                .Where(c => c.status == "Approved" || c.status == "Partially Paid")
+                .OrderBy(c => c.claimNumber)
+                .ToListAsync();
+
+            var ids = claims.Select(c => c.claimId).ToList();
+            var payments = await _db.Payments.AsNoTracking()
+                .Where(p => ids.Contains(p.claimId))
+                .ToListAsync();
+
+            var result = claims.Select(c => Balance(c, payments.Where(p => p.claimId == c.claimId))).ToList();
+            return Ok(result);
+        }
+
+        //  find a claim by claim number, or a payment by transaction reference.
+        [HttpGet("search")]
+        [Authorize(Roles = ReadRoles)]
+        public async Task<IActionResult> Search([FromQuery] string? q)
+        {
+            var term = q?.Trim() ?? "";
+            if (term.Length == 0)
+                return BadRequest(new { message = "Enter a claim number or a transaction reference." });
+            if (term.Length > 100)
+                return BadRequest(new { message = "The search text cannot be longer than 100 characters." });
+
+            var claims = await _db.Claims.AsNoTracking()
+                .Where(c => c.claimNumber.Contains(term)
+                    || _db.Payments.Any(p => p.claimId == c.claimId
+                        && p.TransactionReference != null
+                        && p.TransactionReference.Contains(term)))
+                .OrderBy(c => c.claimNumber)
+                .Take(50)
+                .ToListAsync();
+
+            var ids = claims.Select(c => c.claimId).ToList();
+            var payments = await _db.Payments.AsNoTracking()
+                .Where(p => ids.Contains(p.claimId))
+                .OrderBy(p => p.paymentDate)
+                .ToListAsync();
+
+            var results = claims.Select(c =>
+            {
+                var mine = payments.Where(p => p.claimId == c.claimId).ToList();
+                var (pending, confirmed) = Sums(mine);
+                var payable = c.payableAmount ?? 0m;
+                return new
+                {
+                    c.claimId,
+                    c.claimNumber,
+                    c.status,
+                    payableAmount = c.payableAmount,
+                    pendingTotal = pending,
+                    confirmedTotal = confirmed,
+                    remaining = payable - pending - confirmed,
+                    payments = mine.Select(ToItem).ToList()
+                };
+            }).ToList();
+
+            return Ok(results);   // an empty list means nothing matched
+        }
+
+        //  one Confirmed payment, for a receipt. A Pending payment is not returned.
+        [HttpGet("{id:int}/receipt")]
+        [Authorize(Roles = ReadRoles)]
+        public async Task<IActionResult> Receipt(int id)
+        {
+            var payment = await _db.Payments.AsNoTracking()
+                .FirstOrDefaultAsync(p => p.paymentId == id && p.paymentStatus == "Confirmed");
+            if (payment == null)
+                return NotFound(new { message = "There is no confirmed payment with that number." });
+
+            var claim = await _db.Claims.AsNoTracking().FirstAsync(c => c.claimId == payment.claimId);
+            var names = await _db.Users.AsNoTracking()
+                .Where(u => u.userId == payment.recordedBy || u.userId == payment.confirmedBy)
+                .ToDictionaryAsync(u => u.userId, u => u.userName);
+
+            return Ok(new
+            {
+                payment.paymentId,
+                payment.claimId,
+                claim.claimNumber,
+                claimStatus = claim.status,
+                payment.payeeName,
+                payment.phone,
+                payment.paymentMethod,
+                amount = payment.paymentAmount,
+                transactionReference = payment.TransactionReference,
+                payment.paymentDate,
+                payment.confirmedAt,
+                payment.recordedBy,
+                recordedByName = names.GetValueOrDefault(payment.recordedBy),
+                payment.confirmedBy,
+                confirmedByName = payment.confirmedBy.HasValue
+                    ? names.GetValueOrDefault(payment.confirmedBy.Value)
+                    : null
+            });
+        }
+
+        private static (decimal pending, decimal confirmed) Sums(IEnumerable<Payments> rows)
+        {
+            var list = rows.ToList();
+            return (
+                list.Where(r => r.paymentStatus == "Pending").Sum(r => r.paymentAmount),
+                list.Where(r => r.paymentStatus == "Confirmed").Sum(r => r.paymentAmount));
+        }
+
+        private static object Balance(Claims claim, IEnumerable<Payments> rows)
+        {
+            var (pending, confirmed) = Sums(rows);
+            var payable = claim.payableAmount ?? 0m;
+            return new
+            {
+                claim.claimId,
+                claim.claimNumber,
+                claim.status,
+                payableAmount = claim.payableAmount,
+                pendingTotal = pending,
+                confirmedTotal = confirmed,
+                remaining = payable - pending - confirmed
+            };
         }
 
         private int CurrentUserId()
