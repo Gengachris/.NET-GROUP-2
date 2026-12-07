@@ -8,20 +8,24 @@ const MIN_ZOOM = 80
 const MAX_ZOOM = 140
 const ZOOM_STEP = 10
 const navigation = [
-  { label: 'Dashboard', to: '/' },
-  { label: 'Claims', to: '/claims' },
-  { label: 'Investigations', to: '/investigations' },
-  { label: 'Approvals', to: '/approvals' },
-  { label: 'Employees', to: '/employees' },
-  { label: 'Policyholders', to: '/policyholders' },
-  { label: 'Branches', to: '/branches' },
-  { label: 'Adjusters', to: '/adjusters' },
+  { label: 'Dashboard', to: '/', roles: ['Administrator', 'Claims Manager', 'Claims Adjuster', 'Branch Manager', 'Finance Officer'] },
+  { label: 'Claims', to: '/claims', roles: ['Administrator', 'Claims Manager', 'Claims Adjuster'] },
+  { label: 'Investigations', to: '/investigations', roles: ['Claims Adjuster'] },
+  { label: 'Approvals', to: '/approvals', roles: ['Administrator', 'Claims Manager'] },
+  { label: 'Payments', to: '/payments', roles: ['Administrator', 'Claims Manager', 'Finance Officer'] },
+  { label: 'Employees', to: '/employees', roles: ['Administrator'] },
+  { label: 'Policyholders', to: '/policyholders', roles: ['Administrator', 'Claims Manager'] },
+  { label: 'Branches', to: '/branches', roles: ['Administrator', 'Claims Manager', 'Claims Adjuster', 'Branch Manager', 'Finance Officer'] },
+  { label: 'Adjusters', to: '/adjusters', roles: ['Administrator', 'Claims Manager', 'Branch Manager'] },
 ]
 
 function NavigationLinks({ className, id, onNavigate, collapsed = false }) {
+  const role = localStorage.getItem('role')
+  const visibleNavigation = navigation.filter((item) => item.roles.includes(role))
+
   return (
     <nav className={className} aria-label="Main navigation" id={id}>
-      {navigation.map((item) => (
+      {visibleNavigation.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
@@ -104,10 +108,11 @@ export default function AppShell({ onSessionExpired }) {
       idleTimer = window.setTimeout(checkIdle, IDLE_TIMEOUT_MS)
     }
 
-    const activityEvents = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart']
+    const activityEvents = ['pointerdown', 'pointermove', 'keydown', 'touchstart']
     activityEvents.forEach((eventName) => {
       window.addEventListener(eventName, recordActivity, { passive: true })
     })
+    window.addEventListener('scroll', recordActivity, { passive: true, capture: true })
     document.addEventListener('visibilitychange', checkIdle)
     checkIdle()
 
@@ -116,6 +121,7 @@ export default function AppShell({ onSessionExpired }) {
       activityEvents.forEach((eventName) => {
         window.removeEventListener(eventName, recordActivity)
       })
+      window.removeEventListener('scroll', recordActivity, { capture: true })
       document.removeEventListener('visibilitychange', checkIdle)
     }
   }, [onSessionExpired])
@@ -135,9 +141,9 @@ export default function AppShell({ onSessionExpired }) {
   }, [sidebarCollapsed])
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-800">
+    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-800">
       <aside
-        className={`hidden shrink-0 flex-col bg-[#122143] text-slate-200 transition-[width] duration-200 md:flex ${
+        className={`hidden h-screen shrink-0 flex-col overflow-y-auto bg-[#122143] text-slate-200 transition-[width] duration-200 md:flex ${
           sidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5'
         }`}
       >
@@ -176,8 +182,8 @@ export default function AppShell({ onSessionExpired }) {
         </button>
       </aside>
 
-      <main className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-5 sm:py-4 lg:px-8">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-5 sm:py-4 lg:px-8">
           <div className="flex min-w-fit flex-1 items-center justify-between gap-3">
             <button
               className="rounded-md border border-slate-200 px-3 py-2 text-sm md:hidden"
@@ -241,14 +247,16 @@ export default function AppShell({ onSessionExpired }) {
 
         {menuOpen && (
           <NavigationLinks
-            className="grid gap-1 border-b border-slate-200 bg-[#122143] p-4 md:hidden"
+            className="grid shrink-0 gap-1 border-b border-slate-200 bg-[#122143] p-4 md:hidden"
             id="mobile-navigation"
             onNavigate={() => setMenuOpen(false)}
           />
         )}
 
-        <div className="mx-auto max-w-[1440px] p-5 lg:p-8">
-          <Outlet />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-[1440px] p-5 lg:p-8">
+            <Outlet />
+          </div>
         </div>
       </main>
     </div>

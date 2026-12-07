@@ -20,6 +20,23 @@ import DashboardPage from './pages/DashboardPage.jsx'
 import InvestigationPage from './pages/InvestigationPage.jsx'
 import NoticesPage from './pages/NoticesPage.jsx'
 import ApprovalPage from './pages/ApprovalPage.jsx'
+import PaymentsPage from './pages/PaymentsPage.jsx'
+
+function RolePage({ roles, children }) {
+  const role = localStorage.getItem('role')
+  if (roles.includes(role)) return children
+  return (
+    <section className="max-w-xl">
+      <h1 className="text-2xl font-bold">This page is closed for your role.</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        The menu lists the pages your role can open.
+      </p>
+    </section>
+  )
+}
+
+const claimReaders = ['Administrator', 'Claims Manager', 'Claims Adjuster']
+const claimWriters = ['Administrator', 'Claims Manager']
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -83,20 +100,19 @@ export default function App() {
         <Route index element={<DashboardPage />} />
 
         {/* Claims */}
-        <Route path="claims/new" element={<ClaimRegistrationPage />} />
-        <Route path="claims" element={<ClaimsPage />} />
-        <Route path="claims/:claimId" element={<ClaimDetailPage />} />
+        <Route path="claims/new" element={<RolePage roles={claimWriters}><ClaimRegistrationPage /></RolePage>} />
+        <Route path="claims" element={<RolePage roles={claimReaders}><ClaimsPage /></RolePage>} />
+        <Route path="claims/:claimId" element={<RolePage roles={claimReaders}><ClaimDetailPage /></RolePage>} />
 
-        {/* Other existing modules from dev */}
-        <Route path="investigations" element={<InvestigationPage />} />
-        <Route path="approvals" element={<ApprovalPage />} />
+        <Route path="investigations" element={<RolePage roles={['Claims Adjuster']}><InvestigationPage /></RolePage>} />
+        <Route path="approvals" element={<RolePage roles={claimWriters}><ApprovalPage /></RolePage>} />
+        <Route path="payments" element={<RolePage roles={['Administrator', 'Claims Manager', 'Finance Officer']}><PaymentsPage /></RolePage>} />
         <Route path="notices" element={<NoticesPage />} />
 
-        {/* Your six integrated screens */}
-        <Route path="employees" element={<Employees />} />
-        <Route path="policyholders" element={<Policyholders />} />
+        <Route path="employees" element={<RolePage roles={['Administrator']}><Employees /></RolePage>} />
+        <Route path="policyholders" element={<RolePage roles={claimWriters}><Policyholders /></RolePage>} />
         <Route path="branches" element={<Branches />} />
-        <Route path="adjusters" element={<Adjusters />} />
+        <Route path="adjusters" element={<RolePage roles={['Administrator', 'Claims Manager', 'Branch Manager']}><Adjusters /></RolePage>} />
 
         {/* Unknown pages return to dashboard */}
         <Route path="*" element={<Navigate to="/" replace />} />
