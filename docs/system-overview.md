@@ -88,3 +88,15 @@ These pages list records and can create, update, and delete a record.
 - Adjusters: /adjusters
 
 The same four links are in the left menu and in the mobile menu.
+
+## Screens built by Genga chris
+
+- **Application shell and navigation:** shared menu, unread notice count, responsive navigation, zoom, dark mode, and the five-minute inactivity lock.
+- **Login and authenticator verification:** staff sign-in and Administrator authenticator setup/verification.
+- **Dashboard:** claim metrics, status charts, late-claim follow-up, filters, and CSV download.
+- **Claims and evidence:** claim lookup/status actions, claim details, evidence upload, and stored evidence listing.
+- **Investigation:** enter findings, recommendation, and reserve.
+- **Approval:** review claim and remaining cover, then approve or reject.
+- **Payment:** record Pending payments for Approved or Partially Paid claims; view balances and history; confirm or delete Pending payments; and print receipts for Confirmed payments. Claim listing/search, a dedicated receipt endpoint, and Mobile Money phone persistence still need backend support. No payment provider or SMS is called.
+
+Automated frontend tests are also still outstanding.
