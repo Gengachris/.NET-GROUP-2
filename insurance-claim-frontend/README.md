@@ -6,25 +6,19 @@ A web-based insurance claims management application built with ASP.NET Core Web 
 
 - .NET SDK
 - Node.js and npm
-- SQL Server LocalDB
+- SQL Server, with the InsuranceClaims database
 - Visual Studio Code or another code editor
 
 ## Running the Backend
 
 1. Open a terminal at the repository root.
-2. Start SQL Server LocalDB:
-
-   ```powershell
-   sqllocaldb start MSSQLLocalDB
-   ```
-
-3. Navigate to the backend project:
+2. Navigate to the backend project:
 
    ```powershell
    cd backend/InsuranceClaims
    ```
 
-4. Start the API:
+3. Start the API:
 
    ```powershell
    dotnet run --launch-profile https
@@ -32,7 +26,7 @@ A web-based insurance claims management application built with ASP.NET Core Web 
 
 The backend runs at `https://localhost:7113`.
 
-Ensure the database connection string is configured in .NET User Secrets.
+The connection string name is InsuranceClaims. On this PC it is in `backend/InsuranceClaims/appsettings.Development.json`. That file is not committed.
 
 ## Running the Frontend
 
