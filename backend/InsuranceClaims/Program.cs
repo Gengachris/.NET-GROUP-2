@@ -51,13 +51,22 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowReact");
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 if (!app.Environment.IsEnvironment("Testing"))
     app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapGet("/api/version", () =>
+{
+    var path = Path.Combine(app.Environment.ContentRootPath, "version.txt");
+    var commit = File.Exists(path) ? File.ReadAllText(path).Trim() : "local";
+    return Results.Ok(new { commit });
+});
 app.MapControllers();
+app.MapFallbackToFile("index.html");
 app.Run();
 
 public partial class Program { }
