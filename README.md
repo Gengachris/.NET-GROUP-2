@@ -115,3 +115,26 @@ The same four links are in the left menu and in the mobile menu.
 - **Payment:** record Pending payments for Approved or Partially Paid claims; view balances and history; confirm or delete Pending payments; and print receipts for Confirmed payments. The API lists claims that can be paid, searches by claim number or transaction reference, stores the phone, and returns a confirmed payment for a receipt. No payment provider or SMS is called.
 
 Automated frontend tests are also still outstanding.
+
+## How to run it
+
+Start the API first, then the React app. Each one needs its own terminal, opened at the project folder.
+
+API:
+
+```bash
+cd backend/InsuranceClaims
+dotnet run --launch-profile https
+```
+
+The API listens at `https://localhost:7113`. The connection string name is InsuranceClaims. On this PC it is in `backend/InsuranceClaims/appsettings.Development.json`, and that file is not committed.
+
+React app, in the second terminal:
+
+```bash
+cd insurance-claim-frontend
+npm install
+npm run dev
+```
+
+`npm install` is only needed the first time, or after the dependencies change. Open `http://localhost:5173`. The page calls `/api`, and Vite forwards those calls to the API.
