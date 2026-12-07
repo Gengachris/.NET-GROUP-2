@@ -9,7 +9,7 @@ export function statusLabel(status) {
 }
 
 export function formatMoney(amount) {
-  if (amount === null || amount === undefined || amount === '') return '-'
+  if (amount === null || amount === undefined || amount === '') return '—'
   return new Intl.NumberFormat('en-RW', {
     style: 'currency',
     currency: 'RWF',

@@ -12,7 +12,7 @@ export default function ConflictNotice({ error, onReload, busy = false }) {
             disabled={busy}
             type="button"
           >
-            Reload claim
+            Reload
           </button>
         )}
       </div>

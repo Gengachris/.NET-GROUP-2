@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import {
+  addClaimNote,
+  assignClaimAdjuster,
+  getAdjusters,
   getClaim,
   getClaimCover,
   updateClaimStatus,
@@ -39,6 +42,13 @@ export default function ClaimDetailPage() {
   const [rejectionReason, setRejectionReason] = useState('')
   const [file, setFile] = useState(null)
   const [uploaded, setUploaded] = useState([])
+  const [noteText, setNoteText] = useState('')
+  const [savedNotes, setSavedNotes] = useState({ claimId: null, items: [] })
+  const [adjusters, setAdjusters] = useState([])
+  const [selectedAdjusterId, setSelectedAdjusterId] = useState('')
+  const [assignmentLoading, setAssignmentLoading] = useState(false)
+  const [assignmentError, setAssignmentError] = useState('')
+  const [assignmentNotice, setAssignmentNotice] = useState('')
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -51,9 +61,50 @@ export default function ClaimDetailPage() {
     setLoading(true)
     setError(null)
     setActionError(null)
+    setAssignmentError('')
+    setAssignmentNotice('')
+    setAssignmentLoading(false)
+    setAdjusters([])
+    setSelectedAdjusterId('')
     try {
       const claimData = await getClaim(Number(claimId))
       setClaim(claimData)
+
+      const canManageClaims = ['Administrator', 'Claims Manager']
+        .includes(localStorage.getItem('role'))
+      const hasAssignmentContext =
+        Object.prototype.hasOwnProperty.call(claimData, 'branchId') &&
+        Object.prototype.hasOwnProperty.call(claimData, 'adjusterId') &&
+        Number.isSafeInteger(Number(claimData.branchId)) &&
+        Number(claimData.branchId) > 0
+
+      if (
+        canManageClaims &&
+        claimData.status === 'Under Review' &&
+        hasAssignmentContext &&
+        claimData.adjusterId === null
+      ) {
+        setAssignmentLoading(true)
+        try {
+          const rows = await getAdjusters(claimData.branchId)
+          setAdjusters(rows.filter((adjuster) =>
+            adjuster.isActive &&
+            Number(adjuster.branchId) === Number(claimData.branchId)
+          ))
+        } catch (requestError) {
+          setAssignmentError(`Eligible adjusters could not be loaded: ${requestError.message}`)
+        } finally {
+          setAssignmentLoading(false)
+        }
+      } else if (
+        canManageClaims &&
+        claimData.status === 'Under Review' &&
+        !hasAssignmentContext
+      ) {
+        setAssignmentError(
+          'Assignment is unavailable because this API response is missing a valid branchId or adjusterId. Update the claim API before assigning.'
+        )
+      }
 
       try {
         setCover(await getClaimCover(Number(claimId)))
@@ -107,6 +158,33 @@ export default function ClaimDetailPage() {
     }
   }
 
+  async function assignAdjuster(event) {
+    event.preventDefault()
+    if (!claim || !claim.rowVersion || !selectedAdjusterId) return
+
+    setBusy(true)
+    setActionError(null)
+    setAssignmentError('')
+    setAssignmentNotice('')
+    try {
+      const result = await assignClaimAdjuster(claim.claimId, {
+        adjusterId: Number(selectedAdjusterId),
+        rowVersion: claim.rowVersion,
+      })
+      setClaim((current) => current && ({
+        ...current,
+        adjusterId: result.adjusterId,
+        status: result.status,
+        rowVersion: result.rowVersion,
+      }))
+      setAssignmentNotice(`Adjuster assigned. Claim status is now ${statusLabel(result.status)}.`)
+    } catch (requestError) {
+      setActionError(requestError)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function upload(event) {
     event.preventDefault()
     if (!claim) return
@@ -138,7 +216,50 @@ export default function ClaimDetailPage() {
     }
   }
 
+  async function saveNote(event) {
+    event.preventDefault()
+    if (!claim) return
+
+    const note = noteText.trim()
+    if (!note) {
+      setActionError(new Error('Enter a note before saving.'))
+      return
+    }
+
+    setBusy(true)
+    setActionError(null)
+    try {
+      const result = await addClaimNote(claim.claimId, { note })
+      setSavedNotes((current) => ({
+        claimId: claim.claimId,
+        items: [
+          result,
+          ...(current.claimId === claim.claimId ? current.items : []),
+        ],
+      }))
+      setNoteText('')
+    } catch (requestError) {
+      setActionError(requestError)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const availableActions = claim ? STATUS_ACTIONS[claim.status] || [] : []
+  const currentVisitNotes = savedNotes.claimId === claim?.claimId
+    ? savedNotes.items
+    : []
+  const canManageClaims = ['Administrator', 'Claims Manager']
+    .includes(localStorage.getItem('role'))
+  const hasAssignmentContext = claim &&
+    Object.prototype.hasOwnProperty.call(claim, 'branchId') &&
+    Object.prototype.hasOwnProperty.call(claim, 'adjusterId') &&
+    Number.isSafeInteger(Number(claim.branchId)) &&
+    Number(claim.branchId) > 0
+  const canAssignAdjuster = canManageClaims &&
+    claim?.status === 'Under Review' &&
+    hasAssignmentContext &&
+    claim.adjusterId === null
 
   return (
     <section>
@@ -165,6 +286,11 @@ export default function ClaimDetailPage() {
               </p>
             )}
             <ConflictNotice error={actionError} onReload={load} busy={busy} />
+            {assignmentNotice && (
+              <p className="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700" role="status">
+                {assignmentNotice}
+              </p>
+            )}
 
             <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
               <div className="rounded-lg border border-slate-200 bg-white p-5">
@@ -234,6 +360,54 @@ export default function ClaimDetailPage() {
                     </p>
                   )}
                 </div>
+
+                {canManageClaims && claim.status === 'Under Review' && (
+                  <div className="mt-6 border-t border-slate-200 pt-5">
+                    <h3 className="font-bold">Assign adjuster</h3>
+                    {assignmentError && (
+                      <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+                        {assignmentError}
+                      </p>
+                    )}
+                    {canAssignAdjuster && (
+                      assignmentLoading ? (
+                        <p className="mt-3 text-sm text-slate-500">Loading active adjusters for this branch...</p>
+                      ) : adjusters.length > 0 ? (
+                        <form className="mt-3" onSubmit={assignAdjuster}>
+                          <label className="block text-sm" htmlFor="claim-adjuster">
+                            Active adjuster in this branch
+                          </label>
+                          <select
+                            id="claim-adjuster"
+                            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+                            value={selectedAdjusterId}
+                            onChange={(event) => setSelectedAdjusterId(event.target.value)}
+                            disabled={busy}
+                            required
+                          >
+                            <option value="">Select an adjuster</option>
+                            {adjusters.map((adjuster) => (
+                              <option key={adjuster.adjusterId} value={adjuster.adjusterId}>
+                                {adjuster.firstName} {adjuster.lastName} · {adjuster.licenseNumber}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            className="mt-3 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                            type="submit"
+                            disabled={busy || !claim.rowVersion || !selectedAdjusterId}
+                          >
+                            {busy ? 'Assigning...' : 'Assign adjuster'}
+                          </button>
+                        </form>
+                      ) : (
+                        <p className="mt-3 text-sm text-slate-500">
+                          No active adjusters are available in this claim’s branch.
+                        </p>
+                      )
+                    )}
+                  </div>
+                )}
               </div>
 
               <form className="h-fit rounded-lg border border-slate-200 bg-white p-5" onSubmit={upload}>
@@ -262,6 +436,51 @@ export default function ClaimDetailPage() {
                 )}
               </form>
             </div>
+
+            <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+              <h2 className="text-lg font-bold">Diary notes</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Notes do not change the claim status. Earlier notes will appear when the API provides a notes-history endpoint.
+              </p>
+              <form className="mt-4" onSubmit={saveNote}>
+                <label className="block text-sm font-semibold" htmlFor="claim-note">
+                  Add a note
+                </label>
+                <textarea
+                  id="claim-note"
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+                  rows="3"
+                  value={noteText}
+                  onChange={(event) => setNoteText(event.target.value)}
+                  disabled={busy}
+                  required
+                />
+                <button
+                  className="mt-3 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  type="submit"
+                  disabled={busy || !noteText.trim()}
+                >
+                  {busy ? 'Saving...' : 'Save note'}
+                </button>
+              </form>
+
+              {currentVisitNotes.length > 0 ? (
+                <ul className="mt-5 grid gap-3">
+                  {currentVisitNotes.map((note) => (
+                    <li className="rounded-md border border-slate-200 bg-slate-50 p-3" key={note.noteId}>
+                      <p className="whitespace-pre-wrap text-sm">{note.note}</p>
+                      <p className="mt-2 text-xs text-slate-500">
+                        Saved by user {note.userId} · {new Date(note.createdAt).toLocaleString()}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-sm text-slate-500">
+                  No notes have been added during this visit.
+                </p>
+              )}
+            </section>
           </>
         )}
       </LoadingPanel>

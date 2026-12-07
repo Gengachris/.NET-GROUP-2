@@ -21,6 +21,111 @@ namespace InsuranceClaims.Controller
             _environment = environment;
         }
 
+        [HttpGet]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        public async Task<IActionResult> List(string? status, string? claimNumber, int? branchId)
+        {
+            var claims = _db.Claims.AsQueryable();
+
+            if (User.IsInRole("Claims Adjuster")
+                && !User.IsInRole("Administrator")
+                && !User.IsInRole("Claims Manager"))
+            {
+                var adjusterIds = await _db.Adjusters
+                    .Where(row => row.userId == CurrentUserId() && row.isActive)
+                    .Select(row => row.adjusterId)
+                    .ToListAsync();
+                claims = claims.Where(row =>
+                    row.adjusterId != null && adjusterIds.Contains(row.adjusterId.Value));
+            }
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                var stored = status.Trim();
+                claims = claims.Where(row => row.status == stored);
+            }
+
+            if (!string.IsNullOrWhiteSpace(claimNumber))
+            {
+                var number = claimNumber.Trim();
+                claims = claims.Where(row => row.claimNumber.Contains(number));
+            }
+
+            if (branchId is int branch && branch > 0)
+                claims = claims.Where(row => row.branchId == branch);
+
+            var rows = await claims
+                .OrderByDescending(row => row.claimId)
+                .Select(row => new
+                {
+                    row.claimId,
+                    row.claimNumber,
+                    row.status,
+                    row.claimAmount,
+                    row.incidentDate,
+                    row.branchId,
+                    row.adjusterId
+                })
+                .ToListAsync();
+
+            return Ok(rows);
+        }
+
+        [HttpGet("{id:int}/notes")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        public async Task<IActionResult> Notes(int id)
+        {
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
+
+            var notes = await _db.ClaimNotes
+                .Where(row => row.claimId == id)
+                .OrderByDescending(row => row.createdAt)
+                .Select(row => new
+                {
+                    row.noteId,
+                    row.claimId,
+                    row.userId,
+                    row.note,
+                    row.createdAt
+                })
+                .ToListAsync();
+
+            return Ok(notes);
+        }
+
+        [HttpGet("{id:int}/evidence")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        public async Task<IActionResult> Evidence(int id)
+        {
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
+
+            var files = await _db.EvidenceFiles
+                .Where(row => row.claimId == id)
+                .OrderByDescending(row => row.uploadedAt)
+                .Select(row => new
+                {
+                    row.fileId,
+                    row.claimId,
+                    row.originalName,
+                    row.contentType,
+                    row.sizeBytes,
+                    row.uploadedAt
+                })
+                .ToListAsync();
+
+            return Ok(files);
+        }
+
         [HttpGet("{id:int}")]
         [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
         public async Task<IActionResult> GetOne(int id)
@@ -37,6 +142,8 @@ namespace InsuranceClaims.Controller
                 claim.claimNumber,
                 claim.status,
                 claim.rejectionReason,
+                claim.branchId,
+                claim.adjusterId,
                 claim.rowVersion
             });
         }

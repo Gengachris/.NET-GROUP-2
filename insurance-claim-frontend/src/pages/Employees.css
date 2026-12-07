@@ -1,0 +1,549 @@
+
+/* =========================================
+   1. MAIN PAGE
+   Controls the page background, font and spacing.
+========================================= */
+
+.employees-page {
+  padding: 30px;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background-color: #F1F5F9;
+  box-sizing: border-box;
+  color: #142D4E;
+}
+
+
+/* =========================================
+   2. PAGE HEADER
+   Positions the title and Add Employee button.
+========================================= */
+
+.employees-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.employees-header h1 {
+  color: #142D4E;
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.employees-header p {
+  color: #64748B;
+  font-size: 14px;
+  margin: 0;
+}
+
+
+/* =========================================
+   3. ADD EMPLOYEE BUTTON
+   Styles the main button.
+========================================= */
+
+.add-employee-button {
+  background-color: #142D4E;
+  color: #FFFFFF;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.add-employee-button:hover {
+  background-color: #168C83;
+}
+
+
+/* =========================================
+   4. MESSAGES
+   Displays validation and success messages.
+========================================= */
+
+.employee-message {
+  background-color: #FFFFFF;
+  color: #142D4E;
+  border-left: 4px solid #168C83;
+  padding: 14px 16px;
+  border-radius: 5px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+
+/* =========================================
+   5. SEARCH SECTION
+   Styles the employee search field.
+========================================= */
+
+.employees-search {
+  background-color: #FFFFFF;
+  padding: 18px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.employees-search input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  color: #142D4E;
+  background-color: #FFFFFF;
+}
+
+.employees-search input:focus {
+  border-color: #168C83;
+  box-shadow: 0 0 0 2px rgba(22, 140, 131, 0.1);
+}
+
+
+/* =========================================
+   6. FORM CONTAINER
+   Creates the white panel around the form.
+========================================= */
+
+.employee-form-container {
+  background-color: #FFFFFF;
+  padding: 25px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.employee-form-container h2 {
+  color: #142D4E;
+  font-size: 20px;
+  margin: 0 0 22px;
+}
+
+
+/* =========================================
+   7. FORM GRID
+   Organizes fields into two columns.
+========================================= */
+
+.employee-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 22px;
+}
+
+
+/* =========================================
+   8. FORM LABELS
+   Styles the labels above each field.
+========================================= */
+
+.employee-form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.employee-form-group > label {
+  color: #142D4E;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+
+/* =========================================
+   9. TEXT INPUTS AND DROPDOWNS
+   Gives all fields consistent dimensions,
+   readable text and visible borders.
+========================================= */
+
+.employee-form-group input:not([type="checkbox"]),
+.employee-form-group select {
+  display: block;
+  width: 100%;
+  min-height: 43px;
+  padding: 12px;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  background-color: #FFFFFF;
+  color: #142D4E;
+  box-sizing: border-box;
+  outline: none;
+  opacity: 1;
+}
+
+.employee-form-group input:focus,
+.employee-form-group select:focus {
+  border-color: #168C83;
+  box-shadow: 0 0 0 2px rgba(22, 140, 131, 0.1);
+}
+
+
+/* =========================================
+   10. ACTIVE EMPLOYEE CHECKBOX
+   Aligns the checkbox and its label.
+========================================= */
+
+.employee-status-group {
+  justify-content: center;
+}
+
+.employee-status-group label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+
+.employee-status-group input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #168C83;
+  cursor: pointer;
+}
+
+
+/* =========================================
+   11. FORM BUTTONS
+   Styles Save, Update and Cancel buttons.
+========================================= */
+
+.employee-form-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.save-employee-button,
+.cancel-employee-button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.save-employee-button {
+  background-color: #142D4E;
+  color: #FFFFFF;
+}
+
+.save-employee-button:hover {
+  background-color: #168C83;
+}
+
+.cancel-employee-button {
+  background-color: #E2E8F0;
+  color: #334155;
+}
+
+.cancel-employee-button:hover {
+  background-color: #CBD5E1;
+}
+
+
+/* =========================================
+   12. TABLE CONTAINER
+   Creates the white background around the table.
+========================================= */
+
+.employees-table-container {
+  width: 100%;
+  background-color: #FFFFFF;
+  border-radius: 8px;
+  overflow-x: auto;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =========================================
+   13. EMPLOYEES TABLE
+   Controls the table width and alignment.
+========================================= */
+
+.employees-table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+
+/* =========================================
+   14. TABLE HEADINGS
+   Gives the headings a navy background.
+========================================= */
+
+.employees-table th {
+  background-color: #142D4E;
+  color: #FFFFFF;
+  padding: 15px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   15. TABLE RECORDS
+   Styles employee information and row hover.
+========================================= */
+
+.employees-table td {
+  padding: 15px;
+  border-bottom: 1px solid #E2E8F0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.employees-table tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+
+/* =========================================
+   16. STATUS LABELS
+   Green means Active; red means Inactive.
+========================================= */
+
+.employee-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.employee-status.active {
+  background-color: #CCFBF1;
+  color: #0F766E;
+}
+
+.employee-status.inactive {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+}
+
+
+/* =========================================
+   17. TABLE ACTION BUTTONS
+   Styles View, Edit and Delete buttons.
+========================================= */
+
+.employee-actions {
+  white-space: nowrap;
+}
+
+.view-employee-button,
+.edit-employee-button,
+.delete-employee-button {
+  padding: 7px 11px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+.view-employee-button {
+  background-color: #E0F2FE;
+  color: #0369A1;
+}
+
+.edit-employee-button {
+  background-color: #CCFBF1;
+  color: #0F766E;
+}
+
+.delete-employee-button {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+}
+
+.view-employee-button:hover {
+  background-color: #BAE6FD;
+}
+
+.edit-employee-button:hover {
+  background-color: #99F6E4;
+}
+
+.delete-employee-button:hover {
+  background-color: #FECACA;
+}
+
+
+/* =========================================
+   18. EMPTY SEARCH RESULTS
+   Displays a message when no employees match.
+========================================= */
+
+.employee-empty {
+  text-align: center;
+  padding: 30px !important;
+  color: #64748B !important;
+}
+
+
+/* =========================================
+   19. EMPLOYEE DETAILS PANEL
+   Styles the panel opened by the View button.
+========================================= */
+
+.employee-details-container {
+  background-color: #FFFFFF;
+  padding: 25px;
+  margin-top: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.employee-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.employee-details-header h2 {
+  color: #142D4E;
+  font-size: 20px;
+  margin: 0;
+}
+
+.close-employee-details {
+  background-color: #E2E8F0;
+  color: #334155;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.close-employee-details:hover {
+  background-color: #CBD5E1;
+}
+
+
+/* =========================================
+   20. EMPLOYEE DETAILS GRID
+   Displays employee information in two columns.
+========================================= */
+
+.employee-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+}
+
+.employee-details-grid p {
+  color: #475569;
+  font-size: 14px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.employee-details-grid strong {
+  color: #142D4E;
+}
+
+
+/* =========================================
+   21. INPUT VISIBILITY AND AUTOFILL FIX
+   Keeps typed text, cursor and Chrome autofill
+   text visible inside the employee form.
+========================================= */
+
+.employee-form-container input,
+.employee-form-container select {
+  color: #142D4E !important;
+  background-color: #FFFFFF !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  -webkit-text-fill-color: #142D4E !important;
+  caret-color: #142D4E !important;
+}
+
+.employee-form-container input::placeholder {
+  color: #94A3B8 !important;
+  -webkit-text-fill-color: #94A3B8 !important;
+  opacity: 1;
+}
+
+/* Makes saved browser suggestions readable. */
+.employee-form-container input:-webkit-autofill,
+.employee-form-container input:-webkit-autofill:hover,
+.employee-form-container input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #142D4E !important;
+  caret-color: #142D4E !important;
+}
+
+
+/* =========================================
+   22. RESPONSIVE DESIGN
+   Adjusts the page for tablets and phones.
+========================================= */
+
+@media (max-width: 768px) {
+  .employees-page {
+    padding: 20px;
+  }
+
+  .employees-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .employees-header h1 {
+    font-size: 24px;
+  }
+
+  .employee-form-grid,
+  .employee-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-form-container,
+  .employee-details-container {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .employees-page {
+    padding: 14px;
+  }
+
+  .employees-header h1 {
+    font-size: 21px;
+  }
+
+  .add-employee-button {
+    width: 100%;
+  }
+
+  .employee-form-buttons {
+    flex-direction: column;
+  }
+
+  .save-employee-button,
+  .cancel-employee-button {
+    width: 100%;
+  }
+}

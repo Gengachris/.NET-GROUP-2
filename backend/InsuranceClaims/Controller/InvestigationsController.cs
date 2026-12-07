@@ -17,6 +17,52 @@ namespace InsuranceClaims.Controller
         {
             _db = db;
         }
+
+        [HttpGet]
+        public async Task<IActionResult> List()
+        {
+            var adjusterIds = await _db.Adjusters
+                .Where(row => row.userId == CurrentUserId() && row.isActive)
+                .Select(row => row.adjusterId)
+                .ToListAsync();
+            if (adjusterIds.Count == 0)
+                return Ok(Array.Empty<object>());
+
+            var claims = await _db.Claims
+                .Where(row => row.adjusterId != null && adjusterIds.Contains(row.adjusterId.Value))
+                .Where(row => row.status == "Under Investigation"
+                    || _db.Investigations.Any(item =>
+                        item.claimId == row.claimId && adjusterIds.Contains(item.adjusterId)))
+                .OrderByDescending(row => row.claimId)
+                .ToListAsync();
+
+            var claimIds = claims.Select(row => row.claimId).ToList();
+            var investigations = await _db.Investigations
+                .Where(row => claimIds.Contains(row.claimId) && adjusterIds.Contains(row.adjusterId))
+                .ToListAsync();
+
+            var rows = claims.Select(claim =>
+            {
+                var latest = investigations
+                    .Where(row => row.claimId == claim.claimId)
+                    .OrderByDescending(row => row.investigationId)
+                    .FirstOrDefault();
+                return new
+                {
+                    claim.claimId,
+                    claim.claimNumber,
+                    claimStatus = claim.status,
+                    claim.branchId,
+                    investigationId = latest == null ? (int?)null : latest.investigationId,
+                    investigationStatus = latest?.investigationStatus,
+                    recommendedAmount = latest == null ? (decimal?)null : latest.recommendedAmount,
+                    reserveAmount = latest?.reserveAmount
+                };
+            });
+
+            return Ok(rows);
+        }
+
         [HttpPost("{claimId:int}")]
         public async Task<IActionResult> Save(int claimId, InvestigationWrite request)
         {
