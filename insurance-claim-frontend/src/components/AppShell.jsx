@@ -1,6 +1,6 @@
 
-import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { getUnreadNoticeCount, logout } from '../service/api'
 
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000
@@ -62,6 +62,34 @@ export default function AppShell({ onSessionExpired }) {
     return savedZoom >= MIN_ZOOM && savedZoom <= MAX_ZOOM ? savedZoom : 100
   })
   const location = useLocation()
+  const navigate = useNavigate()
+  const scrollerRef = useRef(null)
+  const scrollMemory = useRef(new Map())
+  const showBack = location.pathname !== '/' || location.key !== 'default'
+
+  function goBack() {
+    if (location.key !== 'default') {
+      navigate(-1)
+      return
+    }
+
+    if (location.pathname.startsWith('/claims/')) {
+      navigate('/claims')
+      return
+    }
+
+    navigate('/')
+  }
+
+  useLayoutEffect(() => {
+    const node = scrollerRef.current
+    if (!node) return undefined
+    const key = `${location.pathname}${location.search}`
+    node.scrollTop = scrollMemory.current.get(key) || 0
+    return () => {
+      scrollMemory.current.set(key, node.scrollTop)
+    }
+  }, [location.pathname, location.search])
 
   useEffect(() => {
     let active = true
@@ -184,7 +212,7 @@ export default function AppShell({ onSessionExpired }) {
 
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-5 sm:py-4 lg:px-8">
-          <div className="flex min-w-fit flex-1 items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               className="rounded-md border border-slate-200 px-3 py-2 text-sm md:hidden"
               type="button"
@@ -194,6 +222,16 @@ export default function AppShell({ onSessionExpired }) {
             >
               {menuOpen ? 'Close menu' : 'Menu'}
             </button>
+            {showBack && (
+              <button
+                aria-label="Back to the previous screen"
+                className="rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                onClick={goBack}
+                type="button"
+              >
+                ← Back
+              </button>
+            )}
             <p className="text-sm font-semibold">Insurance office</p>
           </div>
 
@@ -253,7 +291,7 @@ export default function AppShell({ onSessionExpired }) {
           />
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto" ref={scrollerRef}>
           <div className="mx-auto max-w-[1440px] p-5 lg:p-8">
             <Outlet />
           </div>

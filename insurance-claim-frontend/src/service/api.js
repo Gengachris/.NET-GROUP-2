@@ -235,6 +235,18 @@ export async function getClaim(claimId) {
   return request(`/Claims/${claimId}`)
 }
 
+export async function getClaimNotes(claimId) {
+  return request(`/Claims/${claimId}/notes`)
+}
+
+export async function getClaimEvidence(claimId) {
+  return request(`/Claims/${claimId}/evidence`)
+}
+
+export async function getClaimHistory(claimId) {
+  return request(`/Claims/${claimId}/history`)
+}
+
 export async function getClaimCover(claimId) {
   return request(`/Claims/${claimId}/cover`)
 }
@@ -366,6 +378,10 @@ export async function downloadDashboardCsv(filters = {}) {
 }
 
 // INVESTIGATIONS
+export async function getInvestigations() {
+  return request('/Investigations')
+}
+
 export async function saveInvestigation(claimId, investigation) {
   return request(`/Investigations/${claimId}`, {
     method: 'POST',

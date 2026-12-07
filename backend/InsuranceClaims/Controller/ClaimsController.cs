@@ -31,12 +31,13 @@ namespace InsuranceClaims.Controller
                 && !User.IsInRole("Administrator")
                 && !User.IsInRole("Claims Manager"))
             {
-                var adjusterIds = await _db.Adjusters
-                    .Where(row => row.userId == CurrentUserId() && row.isActive)
-                    .Select(row => row.adjusterId)
-                    .ToListAsync();
+                var userId = CurrentUserId();
                 claims = claims.Where(row =>
-                    row.adjusterId != null && adjusterIds.Contains(row.adjusterId.Value));
+                    row.adjusterId != null
+                    && _db.Adjusters.Any(adjuster =>
+                        adjuster.adjusterId == row.adjusterId
+                        && adjuster.userId == userId
+                        && adjuster.isActive));
             }
 
             if (!string.IsNullOrWhiteSpace(status))
@@ -96,6 +97,36 @@ namespace InsuranceClaims.Controller
                 .ToListAsync();
 
             return Ok(notes);
+        }
+
+        [HttpGet("{id:int}/history")]
+        [Authorize(Roles = "Administrator,Claims Manager,Claims Adjuster")]
+        public async Task<IActionResult> History(int id)
+        {
+            var claim = await _db.Claims.FirstOrDefaultAsync(row => row.claimId == id);
+            if (claim == null)
+                return NotFound(new { message = "That claim does not exist." });
+            var blocked = await AdjusterMayTouch(claim);
+            if (blocked != null)
+                return blocked;
+
+            var history = await _db.ClaimHistory
+                .Where(row => row.claimId == id)
+                .OrderBy(row => row.changeDate)
+                .ThenBy(row => row.historyId)
+                .Select(row => new
+                {
+                    row.historyId,
+                    row.claimId,
+                    row.oldStatus,
+                    row.NewStatus,
+                    row.changedBy,
+                    row.changeDate,
+                    row.remarks
+                })
+                .ToListAsync();
+
+            return Ok(history);
         }
 
         [HttpGet("{id:int}/evidence")]

@@ -1,4 +1,4 @@
-name: Build
+name: Build and deploy
 
 on:
   push:
@@ -31,3 +31,49 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [api, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: insurance-claim-frontend/package-lock.json
+      - name: Build the frontend
+        working-directory: insurance-claim-frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Publish the API
+        run: dotnet publish backend/InsuranceClaims/InsuranceClaims.csproj -c Release -o ${{ github.workspace }}/publish
+      - name: Add the site and the commit
+        run: |
+          mkdir -p publish/wwwroot
+          cp -a insurance-claim-frontend/dist/. publish/wwwroot/
+          printf '%s\n' '${{ github.sha }}' > publish/version.txt
+      - name: Upload to Azure
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: insurance-claims-group2
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
+      - name: Check the running commit
+        run: |
+          site=https://insurance-claims-group2-apggfvb6fhe7gdfm.southafricanorth-01.azurewebsites.net/api/version
+          for try in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+            body=$(curl -fsS "$site" || true)
+            echo "$body"
+            if printf '%s' "$body" | grep -q '${{ github.sha }}'; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "The live site did not report this commit."
+          exit 1

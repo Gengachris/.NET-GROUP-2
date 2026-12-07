@@ -1,0 +1,44 @@
+Claim list measurement
+Machine: Essie-gee, 8 CPUs, 16227 MB RAM, Node v22.14.0
+API: https://localhost:7113, Development, local SQL Server
+Account: adjuster1
+Request: sign in once, then GET /api/Claims
+Dataset: 3 claims for this adjuster
+Concurrency: 8
+Warmup: 2000 ms
+Measured run: about 10000 ms
+The script does not count the warmup.
+
+Before, two database trips for an adjuster
+requests: 2800
+errors: 0
+error rate: 0.00%
+requests per second: 279.33
+p50 latency ms: 19.35
+p95 latency ms: 71.03
+status with token: 200
+status with no token: 401
+
+After, one database trip for an adjuster
+requests: 4911
+errors: 0
+error rate: 0.00%
+requests per second: 490.83
+p50 latency ms: 12.15
+p95 latency ms: 39.33
+status with token: 200
+status with no token: 401
+
+The dataset, the account, the address, and the concurrency stayed the same.
+p95 fell from 71.03 ms to 39.33 ms.
+Requests per second rose from 279.33 to 490.83.
+The error rate stayed 0%.
+A request with no token stayed 401.
+
+Frontend production build, same PC, Vite
+Before: one JavaScript file, 378.68 kB, gzip 105.29 kB
+After: first JavaScript file, 278.10 kB, gzip 87.82 kB
+The sign-in page then loads its own 4.60 kB file.
+Each other page loads only when it is opened.
+
+Limits: this is one PC and one short run each way. The database has 3 claims for this adjuster. The Azure site was not used, because the free plan sleeps and the numbers would not match. The script turns off certificate checks for the local development certificate only.

@@ -21,6 +21,15 @@ const EMPTY_FILTERS = {
   branchId: '',
 }
 
+let storedClaimFilters = { ...EMPTY_FILTERS }
+let storedClaims = null
+
+function sameFilters(left, right) {
+  return left.status === right.status
+    && left.claimNumber === right.claimNumber
+    && left.branchId === right.branchId
+}
+
 function formatDate(value) {
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString()
@@ -35,11 +44,11 @@ function formatAmount(value) {
 }
 
 export default function ClaimsPage() {
-  const [claims, setClaims] = useState([])
+  const [claims, setClaims] = useState(() => storedClaims ?? [])
   const [branches, setBranches] = useState([])
-  const [draftFilters, setDraftFilters] = useState(EMPTY_FILTERS)
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
-  const [loadingClaims, setLoadingClaims] = useState(true)
+  const [draftFilters, setDraftFilters] = useState(storedClaimFilters)
+  const [filters, setFilters] = useState(storedClaimFilters)
+  const [loadingClaims, setLoadingClaims] = useState(storedClaims === null)
   const [claimsError, setClaimsError] = useState(null)
   const [branchesError, setBranchesError] = useState(null)
   const isAdjuster = localStorage.getItem('role') === 'Claims Adjuster'
@@ -66,7 +75,8 @@ export default function ClaimsPage() {
   useEffect(() => {
     let active = true
     const timer = window.setTimeout(async () => {
-      setLoadingClaims(true)
+      const alreadyShown = storedClaims !== null && sameFilters(storedClaimFilters, filters)
+      if (!alreadyShown) setLoadingClaims(true)
       setClaimsError(null)
 
       try {
@@ -74,7 +84,11 @@ export default function ClaimsPage() {
         if (!Array.isArray(rows)) {
           throw new Error('The claims response was invalid.')
         }
-        if (active) setClaims(rows)
+        if (active) {
+          storedClaims = rows
+          storedClaimFilters = filters
+          setClaims(rows)
+        }
       } catch (error) {
         if (active) setClaimsError(error)
       } finally {
