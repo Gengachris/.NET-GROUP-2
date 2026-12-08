@@ -24,9 +24,7 @@ A web-based insurance claims management application built with ASP.NET Core Web 
    dotnet run --launch-profile https
    ```
 
-The backend runs at `https://localhost:7113`.
-
-The connection string name is InsuranceClaims. On this PC it is in `backend/InsuranceClaims/appsettings.Development.json`. That file is not committed.
+The backend runs at `https://localhost:7113`. The connection string name is InsuranceClaims.
 
 ## Running the Frontend
 
