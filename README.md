@@ -6,7 +6,7 @@ The written API list is [docs/api.md](docs/api.md). While the API is running on 
 
 ## Where it runs
 
-On this PC the React app is `http://localhost:5173` and the API is `https://localhost:7113`. Vite forwards `/api` to that API. The database is SQL Server, database name InsuranceClaims. The connection string name is InsuranceClaims. The local password stays in `appsettings.Development.json`, which is not committed.
+On this PC the React app is `http://localhost:5173` and the API is `https://localhost:7113`. Vite forwards `/api` to that API. The database is SQL Server, database name InsuranceClaims. The connection string name is InsuranceClaims.
 
 The live site is one Azure App Service. It serves the React pages and the API together:
 
@@ -127,7 +127,7 @@ cd backend/InsuranceClaims
 dotnet run --launch-profile https
 ```
 
-The API listens at `https://localhost:7113`. The connection string name is InsuranceClaims. On this PC it is in `backend/InsuranceClaims/appsettings.Development.json`, and that file is not committed.
+The API listens at `https://localhost:7113`.
 
 React app, in the second terminal:
 
